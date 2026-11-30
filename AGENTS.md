@@ -50,6 +50,10 @@ Third-party package versions are centralized in **`Directory.Packages.props`** (
 
 The three workflows call the reusable ones of [github-workflows](https://github.com/JorgeCostaMacia/github-workflows) (`@v1`): `develop.yml` runs `dotnet-build-nuget` on develop and PRs (the explicit-types and collection-expression greps, build, the `dotnet format` check, test, pack — no publish); `main.yml` runs the same build on a push to `main` and then pushes the `nuget` artifact to nuget.org with Trusted Publishing (`NuGet/login`, OIDC) — that job stays here because the nuget.org policy names this repo's `main.yml`; `release.yml` creates the GitHub Release of each `vX.Y.Z` tag, its notes the tag's `CHANGELOG.md` section. **The (central) `VersionPrefix` is the publish gate**: `--skip-duplicate` leaves an existing version alone, so only a release that moved it publishes.
 
+## Features go through OpenSpec
+
+Every `feat` and every breaking change starts with `/openspec-propose` and is approved before any code. `/openspec-apply-change` implements one phase per pull request; the last phase's pull request also runs `/openspec-archive-change`. Fixes, chores and dependency updates do not need a change. The house rules for the artifacts live in `openspec/config.yaml`, on OpenSpec's built-in `spec-driven` schema; the specs under `openspec/specs/` grow with each change.
+
 ## Branching & releases — GitFlow
 
 Use the **`gitflow` skill** for any branch/release work — never improvise.
