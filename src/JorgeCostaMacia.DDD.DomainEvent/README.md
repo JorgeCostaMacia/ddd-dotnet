@@ -1,6 +1,6 @@
 # JorgeCostaMacia.DDD.DomainEvent
 
-Marker interface (`IDomainEvent`) for a **transport-agnostic domain event** — an immutable fact about something that happened in the domain, raised by aggregates. **Zero dependencies.**
+The `IDomainEvent` marker for **domain events**. It has no members and knows no transport. **No dependencies.**
 
 [![NuGet](https://img.shields.io/nuget/v/JorgeCostaMacia.DDD.DomainEvent.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.DomainEvent/)
 [![Downloads](https://img.shields.io/nuget/dt/JorgeCostaMacia.DDD.DomainEvent.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.DomainEvent/)
@@ -20,10 +20,15 @@ dotnet add package JorgeCostaMacia.DDD.DomainEvent
 ```csharp
 using JorgeCostaMacia.DDD.DomainEvent.Domain;
 
-public record OrderCreated(Guid OrderId) : IDomainEvent;
+internal sealed record OrderPlaced(Guid OrderId) : IDomainEvent;
 ```
 
-The domain depends only on this marker — it doesn't know how (or whether) the event travels over a bus. A messaging layer can specialize it (`IEvent : IDomainEvent, IMessage, ...`) so concrete events fit an aggregate's event list while the domain stays transport-free.
+A messaging library can extend the marker, so its own events fit an aggregate's event list and the domain still names no transport.
+
+## Documentation
+
+- [Aggregates, entities and events](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/aggregates.md): how a root collects its events and when they are published.
+- [samples/Shop](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/samples/Shop): an application with an `Orders` module that uses every package together.
 
 ## Requirements
 
@@ -31,7 +36,7 @@ The **.NET 10** or **.NET 11** SDK.
 
 ## About
 
-`JorgeCostaMacia.DDD.DomainEvent` is part of **[ddd-dotnet](https://github.com/JorgeCostaMacia/ddd-dotnet)** — DDD building blocks for .NET: value objects with their FluentValidation validators, aggregates, entities, domain events and the domain exception hierarchy, each package scoped to a single concern.
+`JorgeCostaMacia.DDD.DomainEvent` is part of **[ddd-dotnet](https://github.com/JorgeCostaMacia/ddd-dotnet)**: DDD building blocks for .NET, with value objects and their FluentValidation validators, aggregates, entities, domain events and the domain exception hierarchy, each package scoped to a single concern.
 
 - **Repository:** [github.com/JorgeCostaMacia/ddd-dotnet](https://github.com/JorgeCostaMacia/ddd-dotnet)
 - **Issues & requests:** [open an issue](https://github.com/JorgeCostaMacia/ddd-dotnet/issues)
