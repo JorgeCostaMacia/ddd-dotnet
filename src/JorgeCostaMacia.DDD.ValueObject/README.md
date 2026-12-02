@@ -34,7 +34,7 @@ DateTimeUtcValueObject when = DateTimeUtcValueObject.Create(DateTime.UtcNow);   
 
 Each value object exposes three verbs on its **natural primitive** (convert other types at the call site), and the two that take a value or nothing:
 
-- **`new X(value)`** — hydrates raw, no normalization, no validation. Reserved for infrastructure (ORMs, deserializers — the EF converters use it).
+- **`new X(value)`** — hydrates raw, no normalization, no validation. Reserved for infrastructure (ORMs, deserializers).
 - **`X.From(value)`** — converts: normalizes and materializes, **unvalidated**. A composite in your own domain builds its parts through it, so the whole object validates in one pass instead of throwing part by part.
 - **`X.Create(value)`** — fabricates validated: runs the type's validator and throws its typed `…ValidationException` (with the **complete** failure list) on violation.
 - **`X.FromOrNull(value)`** / **`X.CreateOrNull(value)`** — the same two, for a field that may not come at all: `null` in, `null` out. They are about **absence, not failure** — a value that did come is still converted, and in `CreateOrNull` still validated. That is why there is no `TryFrom` (`From` cannot fail, so there is nothing to try) and no `FromOrDefault` (coercing an out-of-range value would hide the caller's mistake).
@@ -97,7 +97,7 @@ public sealed record ClientName : StringValueObject
 }
 ```
 
-This surface is **required**, not optional: the ecosystem depends on it — the EF converters rehydrate through the constructor, deserializers too — so every value object here carries it and a contract test keeps it that way.
+This surface is **required**, not optional: the ecosystem depends on it — ORMs and deserializers rehydrate through the constructor — so every value object here carries it and a contract test keeps it that way.
 
 ### No DI registration needed
 
