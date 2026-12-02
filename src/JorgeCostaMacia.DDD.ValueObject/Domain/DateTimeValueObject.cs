@@ -32,7 +32,7 @@ public record DateTimeValueObject : IValueObject
 
     /// <summary>
     /// <b>Hydration Constructor.</b> Assigns the value as-is, bypassing validation.
-    /// Reserved for infrastructure (ORMs, deserializers, database mapping — the EF converters rely on it).
+    /// Reserved for infrastructure (ORMs, deserializers, database mapping).
     /// </summary>
     /// <param name="value">The DateTime value to encapsulate.</param>
     public DateTimeValueObject(DateTime value)

@@ -29,7 +29,7 @@ public record DoubleValueObject : IValueObject
 
     /// <summary>
     /// <b>Hydration Constructor.</b> Assigns the value as-is, bypassing validation.
-    /// Reserved for infrastructure (ORMs, deserializers, database mapping — the EF converters rely on it).
+    /// Reserved for infrastructure (ORMs, deserializers, database mapping).
     /// </summary>
     /// <param name="value">The double value to encapsulate.</param>
     public DoubleValueObject(double value)
