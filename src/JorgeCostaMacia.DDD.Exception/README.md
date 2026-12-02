@@ -49,7 +49,7 @@ protected override void RaiseValidationException(ValidationContext<T> context, V
 
 ## Requirements
 
-The **.NET 10** SDK.
+The **.NET 10** or **.NET 11** SDK.
 
 Depends on [FluentValidation](https://www.nuget.org/packages/FluentValidation/).
 

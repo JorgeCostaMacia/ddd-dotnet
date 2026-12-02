@@ -31,7 +31,7 @@ An **Entity** is defined by its identity and lifecycle (not its attributes), and
 
 ## Requirements
 
-The **.NET 10** SDK.
+The **.NET 10** or **.NET 11** SDK.
 
 ## About
 
