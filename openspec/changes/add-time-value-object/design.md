@@ -17,6 +17,7 @@ See `proposal.md` for the why and `specs/value-objects/time-of-day/spec.md` for 
 ## Decisions
 
 - `TimeValueObject` is a new root (`record TimeValueObject : IValueObject`), not derived from another value object.
+- It holds a local wall-clock time with no zone, and has no UTC counterpart: converting a time of day to UTC needs a date; discarded: a `TimeUtcValueObject`, which would be wrong for half of the year in any zone with daylight saving time.
 - The name is `TimeValueObject`, not `TimeOnlyValueObject`: the type names the domain concept, as `DateValueObject` does.
 - The validator carries no rule, like `IntValueObjectValidator`; discarded: `NotEmpty`, which would reject midnight (`00:00`), the default `TimeOnly` and a real time of day.
 - `ToString()` is sealed and returns `Value.ToString("HH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture)`: ISO 8601, lossless, and the fraction disappears when it is zero (`08:30:00`); discarded: `HH:mm:ss`, which drops the fraction, and `Value.ToString()`, which changes with the culture.
