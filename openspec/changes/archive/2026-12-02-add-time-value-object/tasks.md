@@ -12,10 +12,10 @@
 
 ## 2. The house skills list the new type
 
-- [ ] 2.1 In `JorgeCostaMacia/code-harness`, add `Time` to the base validators that carry no rule in `.agents/skills/validation-dotnet/SKILL.md`, and verify the list matches the validators in `src/JorgeCostaMacia.DDD.ValueObject/Domain/`
-- [ ] 2.2 In the same repository, name `TimeValueObject` in the table of value object types of `.agents/skills/ddd-dotnet/SKILL.md`
-- [ ] 2.3 Run that repository's checks (`claude plugin validate .`, Markdown per `markdown`), and fix what fails
-- [ ] 2.4 Stop and present the phase to the person: the diff and the pull request in `JorgeCostaMacia/code-harness`
+- [x] 2.1 In `JorgeCostaMacia/code-harness`, add `Time` to the base validators that carry no rule in `.agents/skills/validation-dotnet/SKILL.md`, and verify the list matches the validators in `src/JorgeCostaMacia.DDD.ValueObject/Domain/`
+- [x] 2.2 In the same repository, name `TimeValueObject` in the table of value object types of `.agents/skills/ddd-dotnet/SKILL.md`
+- [x] 2.3 Run that repository's checks (`claude plugin validate .`, Markdown per `markdown`), and fix what fails
+- [x] 2.4 Stop and present the phase to the person: the diff and the pull request JorgeCostaMacia/code-harness#28
 
 ## Workflow follow-up
 
