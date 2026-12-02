@@ -26,6 +26,11 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The nuget environment accepts only main, shows each publish under Deployments, and the nuget.org Trusted
+    # Publishing policy requires it, so a token minted outside it cannot publish.
+    environment:
+      name: nuget
+      url: https://www.nuget.org/profiles/JorgeCostaMacia
     permissions:
       id-token: write # the OIDC token that nuget.org exchanges for a one-hour API key
     steps:
