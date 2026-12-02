@@ -1,6 +1,6 @@
 # JorgeCostaMacia.DDD.ValueObject
 
-Immutable, type-safe **value objects** — primitives (`int`, `long`, `float`, `double`, `decimal`, `bool`, `byte`, `string`, `Guid`, `DateTime`, UTC `DateTime`, `DateOnly`), semantic types (email, IPv4, JSON, URI), and paging/ordering — each with the same creation surface (constructor hydrates, `From(...)` converts unvalidated, `Create(...)` fabricates validated, and an `OrNull` sibling for each factory) and value equality. Every type ships a FluentValidation validator and a typed validation exception.
+Immutable, type-safe **value objects** — primitives (`int`, `long`, `float`, `double`, `decimal`, `bool`, `byte`, `string`, `Guid`, `DateTime`, UTC `DateTime`, `DateOnly`, `TimeOnly`), semantic types (email, IPv4, JSON, URI), and paging/ordering — each with the same creation surface (constructor hydrates, `From(...)` converts unvalidated, `Create(...)` fabricates validated, and an `OrNull` sibling for each factory) and value equality. Every type ships a FluentValidation validator and a typed validation exception.
 
 [![NuGet](https://img.shields.io/nuget/v/JorgeCostaMacia.DDD.ValueObject.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.ValueObject/)
 [![Downloads](https://img.shields.io/nuget/dt/JorgeCostaMacia.DDD.ValueObject.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.ValueObject/)
