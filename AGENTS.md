@@ -4,7 +4,7 @@ DDD building blocks for .NET — value objects with their FluentValidation valid
 
 ## Layout
 
-- `src/JorgeCostaMacia.DDD.<Package>/` — one package per folder. `test/JorgeCostaMacia.DDD.<Package>.Tests/` — its tests, mirroring the package's folders (`Domain/`); the convention tests over a whole assembly (the factory surface, `ToString`, the validation exception shapes) sit at the suite's root. `DomainEvent` and `Entity` are marker interfaces with nothing to test. `assets/` — icons + social preview.
+- `src/JorgeCostaMacia.DDD.<Package>/` — one package per folder. `test/JorgeCostaMacia.DDD.<Package>.Tests/` — its tests, mirroring the package's folders (`Domain/`); the convention tests over a whole assembly (the factory surface, `ToString`, the validation exception shapes) sit at the suite's root. `DomainEvent` and `Entity` are marker interfaces with nothing to test. `docs/` — how to use the packages, one page per topic (the API that the package READMEs link to). `samples/Shop/` — a console app whose `Orders` module uses every package; it is in the solution, so the build compiles it and checks its format, and it is never packed. `assets/` — icons + social preview.
 - **3-tier `Directory.Build.props`**: **root** (repo identity — Authors / Company / Copyright / Repository — + the single lockstep `VersionPrefix`; TFMs `net10.0;net11.0`; ImplicitUsings, Nullable, AnalysisLevel, EnforceCodeStyleInBuild, TreatWarningsAsErrors, the NuGet audit; `IsPackable` false by default) → **`src/`** (`IsPackable` true, package-output: icon / readme / license, SourceLink, symbols, `GenerateDocumentationFile`, pack of LICENSE/COPYRIGHT/icon/README) → **`test/`** (test settings). Each `src` csproj declares **only** `Description` / `PackageTags` and its references; everything else is inherited from the props (don't restate it).
 - **Namespaces** are `JorgeCostaMacia.DDD.<Package>.Domain`: the assembly name gives the root, the folder the rest, and the analyzers keep them matched. Inside them, `Exception` is also the namespace `JorgeCostaMacia.DDD.Exception`, so the BCL type is written `System.Exception`.
 
@@ -16,23 +16,11 @@ DDD building blocks for .NET — value objects with their FluentValidation valid
 - Source is **UTF-8 without BOM** (`.editorconfig` `charset = utf-8`). camelCase locals, PascalCase types, I-prefixed interfaces. Copyright year stays **2023** (deliberate — don't bump).
 - **Explicit types everywhere — spell the type out.** Never `var`, never target-typed `new()`, never collection expressions `[]`: write `new Foo(...)`, `new byte[] { ... }`, `new List<T> { ... }`, `Array.Empty<T>()`. The `.editorconfig` sets all three to explicit, but only `var` is analyzer-enforced — the analyzer never reports the implicit forms. Develop (`dotnet-build-nuget` from github-workflows) guards target-typed `new(` and implicit `new[]` with a **grep step** that fails the build, and collection expressions `[…]` with a second one (`code-style-dotnet`'s pattern: attributes, indexers, array types and list patterns never match it). Do not introduce any of them.
 
-## The value-object factory surface
+## The public API and its docs
 
-Every value object carries **four** public static factories, and a contract test (`ValueObjectCreationSurfaceTests`) scans the assembly by reflection and fails if one is missing:
+[docs/value-objects.md](docs/value-objects.md) is the contract of the value objects: the four factories (`From`, `FromOrNull`, `Create`, `CreateOrNull`), `Convert`, and what each base validator checks. A contract test (`ValueObjectCreationSurfaceTests`) scans the assembly by reflection and fails if a value object misses a factory. The nine bases that derive from another base (`EmailValueObject : StringValueObject`, `PageSizeValueObject : IntValueObject`, `DateTimeUtcValueObject : DateTimeValueObject`, …) declare all four with **`static new`**, because a static factory that returns the derived type cannot be inherited; `CS0109` would report a `new` that hides nothing, and the build carries zero warnings.
 
-| verb | input | returns | semantics |
-|---|---|---|---|
-| `From(T)` | a value | **non-null** | converts through `Convert`, **unvalidated** |
-| `Create(T)` | a value | **non-null** | `From` + `Validate()` — nothing invalid escapes |
-| `FromOrNull(T?)` | a value or nothing | nullable | absence propagates, still unvalidated |
-| `CreateOrNull(T?)` | a value or nothing | nullable | absence short-circuits; a supplied value is validated |
-
-Two rules keep the pair honest:
-
-- **The `OrNull` pair is about absence, not failure.** It answers "the field did not come, what do I build?" — never "this might be invalid, don't throw at me". That is why there is no `TryFrom`: `From` only converts and cannot fail, so there is nothing to try. Nor a `FromOrDefault`: an out-of-range value is a caller mistake, and coercing it would hide the mistake *and* give two callers different behaviour for the same rule.
-- **`CreateOrNull` branches on what `FromOrNull` returned**, not on whether the input was null, and validates with `vo?.Validate()`. Branching on the input would hard-code "non-null in, non-null out" and would break the day a `From` maps a sentinel to absence.
-
-The nine bases that derive from another base (`EmailValueObject : StringValueObject`, `PageSizeValueObject : IntValueObject`, `DateTimeUtcValueObject : DateTimeValueObject`, …) declare all four with **`static new`**, because a static factory returning the derived type cannot be inherited. The compiler proves each one is needed: `CS0109` ("`new` not required") would appear otherwise, and the build carries zero warnings.
+A change to the public API changes, in the same pull request, the page of `docs/` that describes it, the package README when its example uses it, and `samples/Shop` when the sample uses it. The sample builds in CI, so an API change that breaks it fails the build.
 
 ## Inter-package dependencies
 
@@ -79,8 +67,8 @@ Skills that apply to this repo — let them trigger, or invoke explicitly. The f
 
 A skill listed here but missing on this machine is one command away: `claude plugin marketplace add JorgeCostaMacia/code-harness` (or `JorgeCostaMacia/agent-harness`, `dotnet/skills`) once, then `claude plugin install <plugin>@<marketplace>` (for example `dotnet@jorgecostamacia-code-skills`, `git@jorgecostamacia-agent-skills`).
 
-- **`ddd-dotnet`** (with **`ddd`**) — **the spec this library implements**: the base types, the four-factory surface (`From`, `FromOrNull`, `Create`, `CreateOrNull`) and why every one is declared, `Convert` as the one place a value is altered, no coercion and no defaults, the aggregate's `From`/`Create`, the exception family with its UUIDv7 codes, events on the root. A change here is a change in what that skill describes: keep the two in step.
-- **`validation-dotnet`** — the validators: one per validated thing, per-call `Create()` chains with `Include`/`SetValidator`, no `Cascade`, `RaiseValidationException` raising the typed exception, and what each base validator checks — the list there must match this repo's validators.
+- **`ddd-dotnet`** (with **`ddd`**) — the patterns this library realizes: the four-factory surface and why every factory is declared, `Convert` as the one place a value is altered, no coercion and no defaults, the aggregate's `From`/`Create`, the exception family with its UUIDv7 codes, events on the root. The concrete API is this repository's `docs/`.
+- **`validation-dotnet`** — the validators: one per validated thing, per-call `Create()` chains with `Include`/`SetValidator`, no `Cascade`, `RaiseValidationException` raising the typed exception. What each base validator of this library checks is in `docs/value-objects.md`.
 - **`testing-dotnet`** (with **`testing`**) — xUnit v4 (the `xunit.v3` package) on Microsoft.Testing.Platform, the test project layout, convention tests over a kind of type (the factory surface, the distinct exception codes).
 - **`code-style-dotnet`** — how the C# is written: explicit types, the 120-column width with declarations and constructions vertical, comments wrapped too, naming, the gates.
 - **`build-dotnet`** — the three-tier `Directory.Build.props`, the single `VersionPrefix`, CPM, the three-day package age, the NuGet audit as a build gate, the library's packing metadata, and the `nuget.config` base.
@@ -103,7 +91,8 @@ Not relevant to this repo (skip): `efcore-dotnet` / `efcore-postgres-dotnet` (th
 dotnet format ddd-dotnet.slnx                  # apply .editorconfig (using order, whitespace) — run before committing
 dotnet build  ddd-dotnet.slnx -c Release
 dotnet test   ddd-dotnet.slnx -c Release       # MTP v2 via global.json, once per target (needs the .NET 11 SDK and the .NET 10 runtime); --logger is VSTest-only (MTP0001)
-dotnet pack   ddd-dotnet.slnx -c Release        # packs all packable; tests are IsPackable=false
+dotnet pack   ddd-dotnet.slnx -c Release        # packs all packable; tests and samples are IsPackable=false
+dotnet run    --project samples/Shop --framework net10.0   # runs the sample
 ```
 
 The tests need nothing external.
