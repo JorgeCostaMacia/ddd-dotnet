@@ -1,4 +1,5 @@
 schema: spec-driven
+skillsScope: global
 
 context: |
   DDD building blocks for .NET (value objects with their FluentValidation validators, aggregates, entities, domain events and the domain exception hierarchy), each package scoped to one concern and shipped on NuGet as JorgeCostaMacia.DDD.<Package>. A library: its observable behavior is its public API, and the person who runs or sees it is the developer consuming the packages.
