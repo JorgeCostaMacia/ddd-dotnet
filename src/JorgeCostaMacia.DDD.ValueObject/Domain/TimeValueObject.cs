@@ -35,7 +35,7 @@ public record TimeValueObject : IValueObject
 
     /// <summary>
     /// <b>Hydration Constructor.</b> Assigns the value as-is, bypassing validation.
-    /// Reserved for infrastructure (ORMs, deserializers, database mapping — the EF converters rely on it).
+    /// Reserved for infrastructure (ORMs, deserializers, database mapping).
     /// </summary>
     /// <param name="value">The TimeOnly value to encapsulate.</param>
     public TimeValueObject(TimeOnly value)

@@ -24,7 +24,7 @@ public record DateTimeUtcValueObject : DateTimeValueObject
 {
     /// <summary>
     /// <b>Hydration Constructor.</b> Stores the value as-is, bypassing normalization and validation.
-    /// Reserved for infrastructure (ORMs, deserializers, database mapping — the EF converters rely on it).
+    /// Reserved for infrastructure (ORMs, deserializers, database mapping).
     /// </summary>
     /// <param name="value">The DateTime value to encapsulate.</param>
     public DateTimeUtcValueObject(DateTime value) : base(value) { }

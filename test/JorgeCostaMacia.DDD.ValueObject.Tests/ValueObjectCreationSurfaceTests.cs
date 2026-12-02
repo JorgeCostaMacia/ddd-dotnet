@@ -5,7 +5,7 @@ namespace JorgeCostaMacia.DDD.ValueObject.Tests;
 
 /// <summary>
 /// Contract test over the whole library: every value object must expose the creation surface the rest
-/// of the ecosystem relies on — a public constructor (hydration, used by the EF converters and
+/// of the ecosystem relies on — a public constructor (hydration, used by ORMs and
 /// deserializers), exactly one public static <c>From</c> and <c>Create</c> returning its own type, and
 /// their absence-propagating siblings <c>FromOrNull</c> and <c>CreateOrNull</c>.
 /// A value object added without them is caught here, not in a consumer at runtime.

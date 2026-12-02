@@ -28,7 +28,7 @@ public record StringValueObject : IValueObject
 
     /// <summary>
     /// <b>Hydration Constructor.</b> Assigns the value as-is, bypassing normalization and validation.
-    /// Reserved for infrastructure (ORMs, deserializers, database mapping — the EF converters rely on it).
+    /// Reserved for infrastructure (ORMs, deserializers, database mapping).
     /// </summary>
     /// <param name="value">The string value to encapsulate.</param>
     public StringValueObject(string value)
