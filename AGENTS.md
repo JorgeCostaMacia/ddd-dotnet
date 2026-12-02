@@ -2,6 +2,10 @@
 
 DDD building blocks for .NET — value objects with their FluentValidation validators, aggregates, entities, domain events and the domain exception hierarchy — each scoped to a single concern and shipped independently on NuGet under `JorgeCostaMacia.DDD.*`. The old ids stay on nuget.org, deprecated in favour of these. The package ids match their namespaces (`JorgeCostaMacia.DDD.<X>`), and the prefix names the repo, as `JorgeCostaMacia.Quartz.*` and `JorgeCostaMacia.Serilog` do.
 
+## Features start with a plan
+
+Every `feat` and every breaking change starts with an OpenSpec change (`/create-plan` or `/openspec-propose`): specs and a `plan.md`, which a person approves before any code. Each run of `/implement-plan-phase` or `/openspec-apply-change` implements one phase in its own pull request, and the last phase archives the change. Fixes, chores and dependency updates do not need a plan. OpenSpec's skills live on each machine, not in the repository: on a new machine, run `openspec init --tools claude --scope global` once, and `openspec update` after each CLI update.
+
 ## Layout
 
 - `src/JorgeCostaMacia.DDD.<Package>/` — one package per folder. `test/JorgeCostaMacia.DDD.<Package>.Tests/` — its tests, mirroring the package's folders (`Domain/`); the convention tests over a whole assembly (the factory surface, `ToString`, the validation exception shapes) sit at the suite's root. `DomainEvent` and `Entity` are marker interfaces with nothing to test. `docs/` — how to use the packages, one page per topic (the API that the package READMEs link to). `samples/Shop/` — a console app whose `Orders` module uses every package; it is in the solution, so the build compiles it and checks its format, and it is never packed. `assets/` — icons + social preview.
@@ -39,10 +43,6 @@ Third-party package versions are centralized in **`Directory.Packages.props`** (
 The workflows call the reusable ones of [github-workflows](https://github.com/JorgeCostaMacia/github-workflows) (`@v1`): `pull-request.yml` runs `github-pull-request` on every pull request to develop and main (a Conventional Commit title, and main only from develop or `hotfix/*`); `develop.yml` runs `dotnet-build-nuget` on develop and PRs (the explicit-types and collection-expression greps, build, the `dotnet format` check, test, pack — no publish); `main.yml` runs the same build on a push to `main` and then pushes the `nuget` artifact to nuget.org with Trusted Publishing (`NuGet/login`, OIDC) — that job stays here because the nuget.org policy names this repo's `main.yml`; `release.yml` creates the GitHub Release of each `vX.Y.Z` tag, its notes the tag's `CHANGELOG.md` section. The publish job runs in the **`nuget` environment**: it accepts only `main`, each publish shows under Deployments, and the nuget.org Trusted Publishing policy names it, so a token minted outside it cannot publish. Merging the release pull request into main is the approval to publish: the environment asks for no second one. **The (central) `VersionPrefix` is the publish gate**: `--skip-duplicate` leaves an existing version alone, so only a release that moved it publishes.
 
 The actions that `main.yml` uses directly (`actions/download-artifact`, `NuGet/login`) are pinned by commit SHA, with the version as a comment, and the repository setting requires it. `.github/dependabot.yml` proposes the updates of the actions and of `Directory.Packages.props` to develop, with a 3-day wait, like the package age of `build-dotnet`.
-
-## Features go through OpenSpec
-
-Every `feat` and every breaking change starts with `/openspec-propose` and is approved before any code. `/openspec-apply-change` implements one phase per pull request; the last phase's pull request also runs `/openspec-archive-change`. Fixes, chores and dependency updates do not need a change. OpenSpec's own skills (`openspec-propose`, `openspec-apply-change`…) are installed on each machine, not in the repository: `openspec init --tools claude --scope global` once, and `openspec update` after a CLI update (`skillsScope: global` in the config). The house rules for the artifacts live in `openspec/config.yaml`, on OpenSpec's built-in `spec-driven` schema; the specs under `openspec/specs/` grow with each change.
 
 ## Branching & releases — git-workflow
 
