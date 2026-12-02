@@ -26,6 +26,10 @@ The **.NET 10** or **.NET 11** SDK.
 | [JorgeCostaMacia.DDD.DomainEvent](https://www.nuget.org/packages/JorgeCostaMacia.DDD.DomainEvent/) | `IDomainEvent` marker — transport-agnostic domain events. |
 | [JorgeCostaMacia.DDD.Exception](https://www.nuget.org/packages/JorgeCostaMacia.DDD.Exception/) | The domain exception hierarchy (`Validation`, `NotFound`, `Exist`, `Error`) with traceable metadata. |
 
+## Documentation
+
+[docs/](docs) explains each part: [value objects](docs/value-objects.md), [validation](docs/validation.md), [aggregates, entities and events](docs/aggregates.md) and [exceptions](docs/exceptions.md). [samples/Shop](samples/Shop) uses every package together in an `Orders` module that builds and runs.
+
 ## Upgrading
 
 What each version asks of you, when it asks anything, is in [CHANGELOG.md](CHANGELOG.md).

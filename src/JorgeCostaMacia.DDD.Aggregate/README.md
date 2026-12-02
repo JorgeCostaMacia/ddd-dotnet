@@ -1,6 +1,6 @@
 # JorgeCostaMacia.DDD.Aggregate
 
-The DDD **Aggregate Root** building block: a base class (and `IAggregate` contract) that accumulates **domain events** raised during a unit of work, then hands them off — pull-and-clear — for persistence and publication.
+The base of an **aggregate root**. It collects the domain events of a unit of work and hands them over once, for persistence and publication.
 
 [![NuGet](https://img.shields.io/nuget/v/JorgeCostaMacia.DDD.Aggregate.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.Aggregate/)
 [![Downloads](https://img.shields.io/nuget/dt/JorgeCostaMacia.DDD.Aggregate.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.Aggregate/)
@@ -21,26 +21,22 @@ dotnet add package JorgeCostaMacia.DDD.Aggregate
 using JorgeCostaMacia.DDD.Aggregate.Domain;
 using JorgeCostaMacia.DDD.DomainEvent.Domain;
 
-public sealed class Order : Aggregate
+internal sealed class Order : Aggregate
 {
     public Guid Id { get; init; }
-
-    public void Place()
-    {
-        // ... mutate state ...
-        AddEvent(new OrderPlaced(Id));
-    }
 }
 
-// after handling a command, the persistence/publish layer drains the events exactly once:
+order.AddEvent(new OrderPlaced(order.Id));
+
+// after a successful save: the pending events, once
 IEnumerable<IDomainEvent> events = order.PullEvents();
 ```
 
-## Transport-agnostic by design
+## Documentation
 
-The aggregate accumulates **`IDomainEvent`** — a pure marker from [JorgeCostaMacia.DDD.DomainEvent](https://www.nuget.org/packages/JorgeCostaMacia.DDD.DomainEvent/) with no knowledge of any bus. A messaging layer specializes it (`IEvent : IDomainEvent, ...`), so concrete events still fit the aggregate's event list while the domain stays free of any transport dependency.
-
-`PullEvents()` returns the pending events **and clears** the internal list, so they are published exactly once per unit of work. Add events with `AddEvent(...)` (one) or `AddEvents(...)` (a range).
+- [Aggregates, entities and events](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/aggregates.md): the root, `From` and `Create`, and when to pull the events.
+- [Validation](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/validation.md): the aggregate's validator, which composes the validators of its parts.
+- [samples/Shop](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/samples/Shop): an application with an `Orders` module that uses every package together.
 
 ## Requirements
 
@@ -50,7 +46,7 @@ Depends on [JorgeCostaMacia.DDD.DomainEvent](https://www.nuget.org/packages/Jorg
 
 ## About
 
-`JorgeCostaMacia.DDD.Aggregate` is part of **[ddd-dotnet](https://github.com/JorgeCostaMacia/ddd-dotnet)** — DDD building blocks for .NET: value objects with their FluentValidation validators, aggregates, entities, domain events and the domain exception hierarchy, each package scoped to a single concern.
+`JorgeCostaMacia.DDD.Aggregate` is part of **[ddd-dotnet](https://github.com/JorgeCostaMacia/ddd-dotnet)**: DDD building blocks for .NET, with value objects and their FluentValidation validators, aggregates, entities, domain events and the domain exception hierarchy, each package scoped to a single concern.
 
 - **Repository:** [github.com/JorgeCostaMacia/ddd-dotnet](https://github.com/JorgeCostaMacia/ddd-dotnet)
 - **Issues & requests:** [open an issue](https://github.com/JorgeCostaMacia/ddd-dotnet/issues)

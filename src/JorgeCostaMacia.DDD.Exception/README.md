@@ -1,6 +1,6 @@
 # JorgeCostaMacia.DDD.Exception
 
-A small hierarchy of **domain exceptions** carrying traceable metadata — a stable id, type name, error code, HTTP status code and UTC timestamp — for consistent logging, correlation and API error mapping.
+A small hierarchy of **domain exceptions**: validation, not found, already exists and business errors. Each one carries an occurrence id, its type, a fixed code, an HTTP status and the time, to trace it across logs and API responses.
 
 [![NuGet](https://img.shields.io/nuget/v/JorgeCostaMacia.DDD.Exception.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.Exception/)
 [![Downloads](https://img.shields.io/nuget/dt/JorgeCostaMacia.DDD.Exception.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.Exception/)
@@ -15,37 +15,30 @@ A small hierarchy of **domain exceptions** carrying traceable metadata — a sta
 dotnet add package JorgeCostaMacia.DDD.Exception
 ```
 
-## Types
-
-All are `abstract` — inherit them in your bounded context to create concrete, named exceptions.
-
-| Type | For | Default HTTP |
-| --- | --- | --- |
-| `DomainException` | base of the hierarchy | 500 |
-| `ErrorException` | one or more general business errors (`Errors`) | 400 |
-| `ExistException` | resource already exists / conflict | 409 |
-| `NotFoundException` | resource not found | 404 |
-| `ValidationException` | validation failures (`Validations`) | 400 |
-
 ## Usage
 
 ```csharp
 using JorgeCostaMacia.DDD.Exception.Domain;
 
-public sealed class CustomerNotFoundException(Guid customerId)
-    : NotFoundException(null, null, null, null, null, $"Customer {customerId} was not found.", null);
-
-// every null falls back to a default: AggregateId (UUIDv7),
-// AggregateType (the NotFoundException full name), AggregateCode,
-// AggregateHttpCode (404), AggregateOccurredAt (UTC now).
+throw new OrderNotFoundException(orderId);
+// Message: "<occurrence id>/OrderNotFoundException => Order <id> was not found."
+// AggregateCode: the fixed code of OrderNotFoundException; AggregateHttpCode: 404
 ```
 
-`ValidationException` carries a list of `FluentValidation.Results.ValidationFailure`, so it plugs straight into a FluentValidation `AbstractValidator`:
+The types are abstract: a bounded context derives one concrete exception for each error it can raise, with a fixed UUIDv7 code of its own.
 
-```csharp
-protected override void RaiseValidationException(ValidationContext<T> context, ValidationResult result)
-    => throw new CustomerValidationException(result.Errors);
-```
+| Type | For | Default HTTP status |
+| --- | --- | --- |
+| `DomainException` | the root of the hierarchy | 500 |
+| `ValidationException` | validation failures (`Validations`) | 400 |
+| `NotFoundException` | a thing that does not exist | 404 |
+| `ExistException` | a thing that already exists | 409 |
+| `ErrorException` | business errors (`Errors`) | 400 |
+
+## Documentation
+
+- [Exceptions](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/exceptions.md): the metadata, the fixed code, and the two constructors of a concrete exception.
+- [samples/Shop](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/samples/Shop): an application with an `Orders` module that uses every package together.
 
 ## Requirements
 
@@ -55,7 +48,7 @@ Depends on [FluentValidation](https://www.nuget.org/packages/FluentValidation/).
 
 ## About
 
-`JorgeCostaMacia.DDD.Exception` is part of **[ddd-dotnet](https://github.com/JorgeCostaMacia/ddd-dotnet)** — DDD building blocks for .NET: value objects with their FluentValidation validators, aggregates, entities, domain events and the domain exception hierarchy, each package scoped to a single concern.
+`JorgeCostaMacia.DDD.Exception` is part of **[ddd-dotnet](https://github.com/JorgeCostaMacia/ddd-dotnet)**: DDD building blocks for .NET, with value objects and their FluentValidation validators, aggregates, entities, domain events and the domain exception hierarchy, each package scoped to a single concern.
 
 - **Repository:** [github.com/JorgeCostaMacia/ddd-dotnet](https://github.com/JorgeCostaMacia/ddd-dotnet)
 - **Issues & requests:** [open an issue](https://github.com/JorgeCostaMacia/ddd-dotnet/issues)

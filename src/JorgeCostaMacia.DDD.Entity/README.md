@@ -1,6 +1,6 @@
 # JorgeCostaMacia.DDD.Entity
 
-Marker interface (`IEntity`) for **identity-based domain entities** — objects defined by a stable identity across state changes, the DDD Entity building block. **Zero dependencies.**
+The `IEntity` marker for **entities**: objects that keep one identity through every change of their state. **No dependencies.**
 
 [![NuGet](https://img.shields.io/nuget/v/JorgeCostaMacia.DDD.Entity.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.Entity/)
 [![Downloads](https://img.shields.io/nuget/dt/JorgeCostaMacia.DDD.Entity.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.Entity/)
@@ -20,14 +20,18 @@ dotnet add package JorgeCostaMacia.DDD.Entity
 ```csharp
 using JorgeCostaMacia.DDD.Entity.Domain;
 
-public class Customer : IEntity
+internal sealed class Customer : IEntity
 {
     public Guid Id { get; init; }
-    // identity-based: two Customers are equal when their Id is equal
 }
 ```
 
-An **Entity** is defined by its identity and lifecycle (not its attributes), and is mutable — unlike a Value Object.
+Two entities with the same identity are the same entity, whatever their other values. A value object, instead, is equal to another one by its value.
+
+## Documentation
+
+- [Aggregates, entities and events](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/aggregates.md): entities, aggregate roots and their events.
+- [samples/Shop](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/samples/Shop): an application with an `Orders` module that uses every package together.
 
 ## Requirements
 
@@ -35,7 +39,7 @@ The **.NET 10** or **.NET 11** SDK.
 
 ## About
 
-`JorgeCostaMacia.DDD.Entity` is part of **[ddd-dotnet](https://github.com/JorgeCostaMacia/ddd-dotnet)** — DDD building blocks for .NET: value objects with their FluentValidation validators, aggregates, entities, domain events and the domain exception hierarchy, each package scoped to a single concern.
+`JorgeCostaMacia.DDD.Entity` is part of **[ddd-dotnet](https://github.com/JorgeCostaMacia/ddd-dotnet)**: DDD building blocks for .NET, with value objects and their FluentValidation validators, aggregates, entities, domain events and the domain exception hierarchy, each package scoped to a single concern.
 
 - **Repository:** [github.com/JorgeCostaMacia/ddd-dotnet](https://github.com/JorgeCostaMacia/ddd-dotnet)
 - **Issues & requests:** [open an issue](https://github.com/JorgeCostaMacia/ddd-dotnet/issues)
