@@ -14,7 +14,7 @@ Part of the `JorgeCostaMacia.*` family, alongside [quartz-dotnet](https://github
 
 ## Requirements
 
-The **.NET 10** SDK.
+The **.NET 10** or **.NET 11** SDK.
 
 ## Packages
 

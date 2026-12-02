@@ -59,7 +59,7 @@ A hotfix starts from `main` (`hotfix/<name>-<ts>`), bumps the patch version and 
 
 ## Building & testing
 
-Packages target **.NET 10**.
+Packages target **.NET 10** and **.NET 11**. Build with the .NET 11 SDK, with the .NET 10 runtime installed for the `net10.0` tests.
 
 ```bash
 dotnet build -c Release

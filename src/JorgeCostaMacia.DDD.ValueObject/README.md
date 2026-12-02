@@ -111,7 +111,7 @@ The constructors stay public, so a consumer that wants a validator from its own 
 
 ## Requirements
 
-The **.NET 10** SDK.
+The **.NET 10** or **.NET 11** SDK.
 
 Depends on [JorgeCostaMacia.DDD.Exception](https://www.nuget.org/packages/JorgeCostaMacia.DDD.Exception/) and [FluentValidation](https://www.nuget.org/packages/FluentValidation/).
 
