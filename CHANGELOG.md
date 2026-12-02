@@ -2,6 +2,10 @@
 
 What a consumer of these packages has to act on, newest first. Versions that only touched the docs, the build or the internals are not listed.
 
+## 11.2.0
+
+`JorgeCostaMacia.DDD.ValueObject` adds `TimeValueObject`, a time of day without a date over `TimeOnly`, the pair of `DateValueObject`, with `TimeValueObjectValidator` and `TimeValueObjectValidationException`. It is a local wall-clock time: keep the time zone in another field when the domain needs one, and use `DateTimeUtcValueObject` for a moment in time. Its validator accepts every time of day, midnight included. It prints as ISO 8601 (`08:30:00`) in any culture.
+
 ## 11.1.0
 
 `JorgeCostaMacia.DDD.ValueObject` adds `DateValueObject`, a calendar date without a time over `DateOnly`, with `DateValueObjectValidator` and `DateValueObjectValidationException`. Use it where a field is a date and not an instant (a birth date, a due date) instead of `DateTimeValueObject`. It rejects what `DateTimeValueObject` rejects: an empty date, one on or before 1 January 1900, and one more than a hundred years ahead. It prints as ISO 8601 (`2026-03-15`) in any culture.
