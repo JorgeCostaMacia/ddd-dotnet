@@ -44,7 +44,7 @@ The aggregate accumulates **`IDomainEvent`** — a pure marker from [JorgeCostaM
 
 ## Requirements
 
-The **.NET 10** SDK.
+The **.NET 10** or **.NET 11** SDK.
 
 Depends on [JorgeCostaMacia.DDD.DomainEvent](https://www.nuget.org/packages/JorgeCostaMacia.DDD.DomainEvent/).
 

@@ -27,7 +27,7 @@ The domain depends only on this marker — it doesn't know how (or whether) the 
 
 ## Requirements
 
-The **.NET 10** SDK.
+The **.NET 10** or **.NET 11** SDK.
 
 ## About
 
