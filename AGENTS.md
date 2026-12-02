@@ -54,7 +54,7 @@ The actions that `main.yml` uses directly (`actions/download-artifact`, `NuGet/l
 
 ## Features go through OpenSpec
 
-Every `feat` and every breaking change starts with `/openspec-propose` and is approved before any code. `/openspec-apply-change` implements one phase per pull request; the last phase's pull request also runs `/openspec-archive-change`. Fixes, chores and dependency updates do not need a change. The house rules for the artifacts live in `openspec/config.yaml`, on OpenSpec's built-in `spec-driven` schema; the specs under `openspec/specs/` grow with each change.
+Every `feat` and every breaking change starts with `/openspec-propose` and is approved before any code. `/openspec-apply-change` implements one phase per pull request; the last phase's pull request also runs `/openspec-archive-change`. Fixes, chores and dependency updates do not need a change. OpenSpec's own skills (`openspec-propose`, `openspec-apply-change`…) are installed on each machine, not in the repository: `openspec init --tools claude --scope global` once, and `openspec update` after a CLI update (`skillsScope: global` in the config). The house rules for the artifacts live in `openspec/config.yaml`, on OpenSpec's built-in `spec-driven` schema; the specs under `openspec/specs/` grow with each change.
 
 ## Branching & releases — git-workflow
 
