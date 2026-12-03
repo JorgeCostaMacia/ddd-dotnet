@@ -4,7 +4,7 @@ The `IDomainEvent` marker for **domain events**. It has no members and knows no 
 
 [![NuGet](https://img.shields.io/nuget/v/JorgeCostaMacia.DDD.DomainEvent.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.DomainEvent/)
 [![Downloads](https://img.shields.io/nuget/dt/JorgeCostaMacia.DDD.DomainEvent.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.DomainEvent/)
-[![Build](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/main.yml)
+[![Build](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/release.yml)
 [![License](https://img.shields.io/github/license/JorgeCostaMacia/ddd-dotnet.svg)](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/LICENSE.txt)
 
 ---

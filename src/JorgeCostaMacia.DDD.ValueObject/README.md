@@ -4,7 +4,7 @@ Immutable, typed **value objects** for the primitives (numbers, `string`, `bool`
 
 [![NuGet](https://img.shields.io/nuget/v/JorgeCostaMacia.DDD.ValueObject.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.ValueObject/)
 [![Downloads](https://img.shields.io/nuget/dt/JorgeCostaMacia.DDD.ValueObject.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.ValueObject/)
-[![Build](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/main.yml)
+[![Build](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/release.yml)
 [![License](https://img.shields.io/github/license/JorgeCostaMacia/ddd-dotnet.svg)](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/LICENSE.txt)
 
 ---
