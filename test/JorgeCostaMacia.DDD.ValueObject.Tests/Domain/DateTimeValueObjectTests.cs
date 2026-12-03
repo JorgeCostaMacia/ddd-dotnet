@@ -65,6 +65,14 @@ public sealed class DateTimeValueObjectTests
         Assert.Equal(moment, value);
     }
 
+    [Fact]
+    public void ToString_ReturnsTheTextOfTheValue()
+    {
+        DateTime moment = new DateTime(2020, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+
+        Assert.Equal(moment.ToString(), DateTimeValueObject.Create(moment).ToString());
+    }
+
     // The protected Convert family is the toolbox for derived VOs in consuming contexts —
     // exercised through a derived test type, like a real derived VO would.
     [Fact]

@@ -28,6 +28,14 @@ public sealed class TimeValueObjectTests
         => Assert.Null(TimeValueObject.CreateOrNull(null));
 
     [Fact]
+    public void FromOrNull_WithAValue_ReturnsTheValueObject()
+        => Assert.Equal(new TimeOnly(8, 30), TimeValueObject.FromOrNull(new TimeOnly(8, 30))?.Value);
+
+    [Fact]
+    public void CreateOrNull_WithAValue_ReturnsTheValueObject()
+        => Assert.Equal(new TimeOnly(8, 30), TimeValueObject.CreateOrNull(new TimeOnly(8, 30))?.Value);
+
+    [Fact]
     public void Equals_WithTheSameTime_IsEqual()
         => Assert.Equal(TimeValueObject.Create(new TimeOnly(8, 30)), TimeValueObject.Create(new TimeOnly(8, 30)));
 
