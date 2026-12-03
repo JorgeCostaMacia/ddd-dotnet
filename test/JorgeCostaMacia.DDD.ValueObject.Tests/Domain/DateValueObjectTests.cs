@@ -59,6 +59,10 @@ public sealed class DateValueObjectTests
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
         => Assert.Null(DateValueObject.CreateOrNull(null));
 
+    [Fact]
+    public void CreateOrNull_WithAValue_ReturnsTheValueObject()
+        => Assert.Equal(new DateOnly(2026, 3, 15), DateValueObject.CreateOrNull(new DateOnly(2026, 3, 15))?.Value);
+
     // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
     [Fact]
     public void CreateOrNull_WithAnInvalidValue_StillThrows()
