@@ -4,7 +4,7 @@ The `IEntity` marker for **entities**: objects that keep one identity through ev
 
 [![NuGet](https://img.shields.io/nuget/v/JorgeCostaMacia.DDD.Entity.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.Entity/)
 [![Downloads](https://img.shields.io/nuget/dt/JorgeCostaMacia.DDD.Entity.svg)](https://www.nuget.org/packages/JorgeCostaMacia.DDD.Entity/)
-[![Build](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/main.yml)
+[![Build](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/release.yml)
 [![License](https://img.shields.io/github/license/JorgeCostaMacia/ddd-dotnet.svg)](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/LICENSE.txt)
 
 ---

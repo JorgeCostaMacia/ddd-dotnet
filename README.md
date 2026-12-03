@@ -7,8 +7,7 @@
 > DDD building blocks for .NET — value objects with their FluentValidation validators, aggregates, entities, domain events and a domain exception hierarchy — each scoped to a single concern and shipped independently under `JorgeCostaMacia.DDD.*`.
 
 [![License](https://img.shields.io/github/license/JorgeCostaMacia/ddd-dotnet.svg)](LICENSE.txt)
-[![Main](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/main.yml)
-[![Develop](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/develop.yml/badge.svg?branch=develop)](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/develop.yml)
+[![Release](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/JorgeCostaMacia/ddd-dotnet/actions/workflows/release.yml)
 
 Part of the `JorgeCostaMacia.*` family, alongside [quartz-dotnet](https://github.com/JorgeCostaMacia/quartz-dotnet) (Quartz.NET extensions), [serilog-dotnet](https://github.com/JorgeCostaMacia/serilog-dotnet) (the Serilog baseline), [bus-dotnet](https://github.com/JorgeCostaMacia/bus-dotnet) (messaging) and [http-dotnet](https://github.com/JorgeCostaMacia/http-dotnet) (ASP.NET Core).
 
@@ -32,7 +31,7 @@ The **.NET 10** or **.NET 11** SDK.
 
 ## Upgrading
 
-What each version asks of you, when it asks anything, is in [CHANGELOG.md](CHANGELOG.md).
+What each version asks of you, when it asks anything, and what it changes are in [CHANGELOG.md](CHANGELOG.md). Every merge to `main` also publishes a prerelease, `X.Y.Z-dev.<run>`, to try a change before its release; depend only on the stable versions.
 
 ## Contact
 
