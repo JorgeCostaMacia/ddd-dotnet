@@ -89,14 +89,14 @@ private void Validate() => OrderValidator.Create().ValidateAndThrow(this);
 
 ## Events
 
-An event is a `record` that implements `IDomainEvent`, named in the past tense after what happened (`OrderPlaced`, `OrderCancelled`). `IDomainEvent` has no members and knows no transport. A messaging library can extend it, so its own events fit the root's list and the domain still names no transport.
+An event is a `record` that implements `IDomainEvent`, named in the past tense after what happened, with the `Event` suffix (`OrderPlacedEvent`, `OrderCancelledEvent`). `IDomainEvent` has no members and knows no transport. A messaging library can extend it, so its own events fit the root's list and the domain still names no transport.
 
 The root collects its events:
 
 | Member | What it does |
 | --- | --- |
-| `AddEvent(IDomainEvent)` | Adds one event. |
-| `AddEvents(IEnumerable<IDomainEvent>)` | Adds several events. |
+| `AddEvent(IDomainEvent)` | Adds one event. A null event throws `ArgumentNullException`. |
+| `AddEvents(IEnumerable<IDomainEvent>)` | Adds several events. It reads the sequence once. If one event is null, it throws `ArgumentException` and adds none of them. |
 | `PullEvents()` | Returns the pending events and clears the list, so each one is published once. |
 
 Whoever saves the root pulls the events **after** the save succeeds. An event of a failed operation never gets out.

@@ -26,7 +26,7 @@ internal sealed class Order : Aggregate
     public Guid Id { get; init; }
 }
 
-order.AddEvent(new OrderPlaced(order.Id));
+order.AddEvent(new OrderPlacedEvent(order.Id));
 
 // after a successful save: the pending events, once
 IEnumerable<IDomainEvent> events = order.PullEvents();
