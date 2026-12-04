@@ -42,6 +42,16 @@ public sealed class JsonValueObjectValidatorTests
         Assert.Contains(result.Errors, e => e.ErrorCode == "JsonValidator");
     }
 
+    // The custom rule names itself and says what it expected.
+    [Fact]
+    public void Validate_WithNonJsonText_ReportsTheJsonRule()
+    {
+        ValidationFailure failure = Assert.Single(_validator.Validate(JsonValueObject.From("notjson")).Errors);
+
+        Assert.Equal("JsonValidator", failure.ErrorCode);
+        Assert.Equal("Value must be a JSON", failure.ErrorMessage);
+    }
+
     [Fact]
     public void ValidateAndThrow_WithNonJsonText_ThrowsTheTypedException()
         => Assert.Throws<JsonValueObjectValidationException>(

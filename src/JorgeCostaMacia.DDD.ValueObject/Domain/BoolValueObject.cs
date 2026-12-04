@@ -8,12 +8,13 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <remarks>
 /// <para>
 /// This class serves as the base for domain Value Objects based on boolean logic (e.g., IsActive, IsPublished).
-/// It exposes the three-verb creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes a constructor and four factories: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(bool)"/> converts (materializes, unvalidated) and
 /// <see cref="Create(bool)"/> fabricates validated (nothing invalid escapes it).
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="bool"/>). The protected <c>Convert</c>
+/// The factories take the type's natural primitive (<see cref="bool"/>). The protected <c>Convert</c>
 /// family carries the conversion logic from other primitive types (the known tokens for true and for false;
 /// anything else throws), so Value Objects deriving from this one in consuming contexts can reuse and redefine it.
 /// </para>

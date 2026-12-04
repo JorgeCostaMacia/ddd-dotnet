@@ -27,7 +27,7 @@ The **.NET 10** or **.NET 11** SDK.
 
 ## Documentation
 
-[docs/](docs) explains each part: [value objects](docs/value-objects.md), [validation](docs/validation.md), [aggregates, entities and events](docs/aggregates.md) and [exceptions](docs/exceptions.md). [samples/Shop](samples/Shop) uses every package together in an `Orders` module that builds and runs.
+[docs/](docs) explains each part: [value objects](docs/value-objects.md), [validation](docs/validation.md), [aggregates, entities and events](docs/aggregates.md) and [exceptions](docs/exceptions.md), with code blocks for each package.
 
 ## Upgrading
 

@@ -7,12 +7,13 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This class inherits from <see cref="IntValueObject"/> and redefines the three-verb creation surface
+/// This class inherits from <see cref="IntValueObject"/> and redefines the constructor and the four factories
 /// for its own type: the constructor hydrates (ORMs, deserializers), <see cref="From(int)"/> converts
 /// (materializes, unvalidated) and <see cref="Create(int)"/> fabricates validated.
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="int"/>) and convert through the inherited
+/// The factories take the type's natural primitive (<see cref="int"/>) and convert through the inherited
 /// <c>Convert</c> family. The positivity constraint is enforced by <see cref="PageNumberValueObjectValidator"/>.
 /// </para>
 /// </remarks>

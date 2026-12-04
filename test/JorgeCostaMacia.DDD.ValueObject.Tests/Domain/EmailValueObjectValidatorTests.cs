@@ -48,6 +48,16 @@ public sealed class EmailValueObjectValidatorTests
         Assert.Contains(result.Errors, e => e.ErrorCode == "EmailValidator");
     }
 
+    // The custom rule names itself and says what it expected.
+    [Fact]
+    public void Validate_WithAMalformedAddress_ReportsTheEmailRule()
+    {
+        ValidationFailure failure = Assert.Single(_validator.Validate(EmailValueObject.From("notanemail")).Errors);
+
+        Assert.Equal("EmailValidator", failure.ErrorCode);
+        Assert.Equal("Value must be an email", failure.ErrorMessage);
+    }
+
     [Fact]
     public void ValidateAndThrow_WithAnAddressContainingASpace_ThrowsTheTypedException()
         => Assert.Throws<EmailValueObjectValidationException>(

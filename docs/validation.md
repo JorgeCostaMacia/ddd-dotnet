@@ -1,6 +1,6 @@
 # Validation
 
-Every value object and every aggregate has its own FluentValidation validator, `<X>Validator`, and its own exception, `<X>ValidationException`. The validator holds all the rules of its type. The type runs it in `Create`, and nowhere else. [samples/Shop](../samples/Shop) has a validator for each of its value objects and one for the order.
+Every value object and every aggregate has its own FluentValidation validator, `<X>Validator`, and its own exception, `<X>ValidationException`. The validator holds all the rules of its type. The type runs it in `Create`, and nowhere else. An `Orders` module has a validator for each of its value objects and one for the order.
 
 ## The validator of a value object
 
@@ -35,17 +35,56 @@ internal sealed class OrderQuantityValidator : AbstractValidator<OrderQuantity>
 
 ## The validator of an aggregate
 
-The aggregate's validator composes the validators of its parts with one `SetValidator` for each property, and then adds the aggregate's own rules across its fields. An optional part is selected with `!` and guarded with `When`:
+The aggregate's validator checks the fields that are not value objects, composes the validators of its parts with one `SetValidator` for each property, and then adds the aggregate's own rules across its fields. An optional part is selected with `!` and guarded with `When`:
 
 ```csharp
-RuleFor(v => v.Note!)
-    .SetValidator(note)
-    .When(v => v.Note is not null);
+internal sealed class OrderValidator : AbstractValidator<Order>
+{
+    public OrderValidator(
+        IValidator<OrderReference> reference,
+        IValidator<OrderCustomerEmail> customerEmail,
+        IValidator<OrderQuantity> quantity,
+        IValidator<OrderNote> note,
+        IValidator<OrderPlacedAt> placedAt)
+    {
+        RuleFor(v => v.Id)
+            .NotEmpty();
 
-RuleFor(v => v.Note)
-    .NotNull()
-    .When(v => v.Quantity.Value > 10)
-    .WithMessage("{PropertyName} must explain an order of more than 10 units");
+        RuleFor(v => v.Reference)
+            .SetValidator(reference);
+
+        RuleFor(v => v.CustomerEmail)
+            .SetValidator(customerEmail);
+
+        RuleFor(v => v.Quantity)
+            .SetValidator(quantity);
+
+        RuleFor(v => v.Note!)
+            .SetValidator(note)
+            .When(v => v.Note is not null);
+
+        RuleFor(v => v.PlacedAt)
+            .SetValidator(placedAt);
+
+        RuleFor(v => v.Note)
+            .NotNull()
+            .When(v => v.Quantity.Value > 10)
+            .WithMessage("{PropertyName} must explain an order of more than 10 units");
+    }
+
+    public static OrderValidator Create()
+        => new OrderValidator(
+            OrderReferenceValidator.Create(),
+            OrderCustomerEmailValidator.Create(),
+            OrderQuantityValidator.Create(),
+            OrderNoteValidator.Create(),
+            OrderPlacedAtValidator.Create());
+
+    protected override void RaiseValidationException(
+        ValidationContext<Order> context,
+        ValidationResult result
+    ) => throw new OrderValidationException(result.Errors);
+}
 ```
 
 One `ValidateAndThrow` in the aggregate's `Create` reports every failure in one exception, each one with its property path:
@@ -65,6 +104,12 @@ RuleFor(v => v.Value)
     .Must(v => MailAddress.TryCreate(v, out MailAddress? address) && address.Address == v)
     .WithErrorCode("EmailValidator")
     .WithMessage("{PropertyName} must be an email");
+```
+
+FluentValidation writes the message of a built-in rule in the language of `CultureInfo.CurrentUICulture`, so it can come in the language of the server. The messages of this library's own rules are in English. To fix the language of the built-in messages, set it once at startup:
+
+```csharp
+ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("en");
 ```
 
 ## With a container

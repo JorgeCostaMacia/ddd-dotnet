@@ -1,3 +1,4 @@
+using System.Globalization;
 using JorgeCostaMacia.DDD.ValueObject.Domain;
 
 namespace JorgeCostaMacia.DDD.ValueObject.Tests.Domain;
@@ -115,7 +116,7 @@ public sealed class LongValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(LongValueObject.FromOrNull(42L));
+        => Assert.Equal(42L, LongValueObject.FromOrNull(42L)!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -123,10 +124,28 @@ public sealed class LongValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(LongValueObject.CreateOrNull(42L));
+        => Assert.Equal(42L, LongValueObject.CreateOrNull(42L)!.Value);
     // A record generates a ToString() that prints the type and its properties; the override replaces
     // it with the bare value, which is what a log line or an interpolated string should show.
     [Fact]
     public void ToString_WithALong_ShowsTheBareValue()
         => Assert.Equal("42", LongValueObject.From(42L).ToString());
+
+    // ToString is culture-invariant: sv-SE would write a Unicode minus sign (U+2212) before a negative
+    // number.
+    [Fact]
+    public void ToString_WithANegativeValueInSwedish_ShowsTheInvariantMinus()
+    {
+        CultureInfo culture = CultureInfo.CurrentCulture;
+
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("sv-SE");
+            Assert.Equal("-42", LongValueObject.From(-42L).ToString());
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+    }
 }

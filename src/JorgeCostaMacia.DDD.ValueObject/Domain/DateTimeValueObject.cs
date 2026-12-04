@@ -13,13 +13,14 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// Use <see cref="DateTimeUtcValueObject"/> when you need a UTC guarantee.
 /// </para>
 /// <para>
-/// It exposes the three-verb creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes a constructor and four factories: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(DateTime)"/> converts (materializes, unvalidated) and
 /// <see cref="Create(DateTime)"/> fabricates validated (nothing invalid escapes it).
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="DateTime"/>). The protected <c>Convert</c>
-/// family carries the conversion logic from other representations (strings, date/time parts, ticks), so
+/// The factories take the type's natural primitive (<see cref="DateTime"/>). The protected <c>Convert</c>
+/// family carries the conversion logic from other representations (strings, date/time parts), so
 /// Value Objects deriving from this one in consuming contexts can reuse and redefine it.
 /// </para>
 /// </remarks>
@@ -100,16 +101,11 @@ public record DateTimeValueObject : IValueObject
     protected static DateTime Convert(DateTime value) => value;
 
     /// <summary>
-    /// Combines the date part of the first parameter with the time part of the second parameter.
-    /// The resulting <see cref="DateTimeKind"/> is not set explicitly.
+    /// Combines the date part of the first parameter with the time of day of the second parameter, exact to the
+    /// tick. The result keeps the <see cref="DateTimeKind"/> of <paramref name="valueDate"/>.
     /// </summary>
     protected static DateTime Convert(DateTime valueDate, DateTime valueTime)
-        => valueDate.Date
-            .AddHours(valueTime.Hour)
-            .AddMinutes(valueTime.Minute)
-            .AddSeconds(valueTime.Second)
-            .AddMilliseconds(valueTime.Millisecond)
-            .AddMicroseconds(valueTime.Microsecond);
+        => Convert(valueDate.Date + valueTime.TimeOfDay);
 
     /// <summary>
     /// Combines a <see cref="DateOnly"/> and a <see cref="TimeOnly"/> into a <see cref="DateTime"/> (kind unspecified).
@@ -118,44 +114,50 @@ public record DateTimeValueObject : IValueObject
         => Convert(valueDate.ToDateTime(valueTime));
 
     /// <summary>
-    /// Parses a string into a <see cref="DateTime"/> object, trimming whitespace first.
-    /// Note: The resulting <see cref="DateTimeKind"/> depends on the input string format/culture.
+    /// Parses a string into a <see cref="DateTime"/>, trimming whitespace first, in the invariant culture. A value
+    /// that ends in <c>Z</c> gives <see cref="DateTimeKind.Utc"/> with the same clock time. A value with an offset or
+    /// with <c>GMT</c> gives the wall-clock time as written, with <see cref="DateTimeKind.Unspecified"/>: the zone is
+    /// dropped, not applied. A value without a zone gives the time as written, with
+    /// <see cref="DateTimeKind.Unspecified"/>. The time zone of the server never takes part.
     /// </summary>
-    protected static DateTime Convert(string value)
-        => Convert(DateTime.Parse(value.Trim(), CultureInfo.InvariantCulture));
+    protected static DateTime Convert(string value) => Convert(Parse(value));
 
     /// <summary>
-    /// Converts separate date and time strings by parsing them and combining them using <see cref="DateOnly"/> and
-    /// <see cref="TimeOnly"/>.
-    /// Note: The resulting <see cref="DateTimeKind"/> is not set explicitly.
+    /// Parses separate date and time strings, each with the rule of <see cref="Convert(string)"/>, and combines the
+    /// date of the first with the time of day of the second through <see cref="Convert(DateTime, DateTime)"/>. The
+    /// result keeps the <see cref="DateTimeKind"/> of the date.
     /// </summary>
     protected static DateTime Convert(string valueDate, string valueTime)
-        => Convert(
-            DateOnly.FromDateTime(DateTime.Parse(valueDate.Trim(), CultureInfo.InvariantCulture))
-                .ToDateTime(TimeOnly.FromDateTime(DateTime.Parse(valueTime.Trim(), CultureInfo.InvariantCulture))));
+        => Convert(Parse(valueDate), Parse(valueTime));
 
     /// <summary>
-    /// Creates a new <see cref="DateTime"/> from an integer interpreted as Ticks (kind unspecified).
+    /// Parses a trimmed string in the invariant culture through <see cref="DateTimeOffset"/>, which keeps the
+    /// wall-clock time as written and never converts it to local time: a value that ends in <c>Z</c> gives
+    /// <see cref="DateTimeKind.Utc"/>, and any other value, with an offset, with <c>GMT</c> or without a zone, gives
+    /// <see cref="DateTimeKind.Unspecified"/>.
     /// </summary>
-    protected static DateTime Convert(int value) => Convert(new DateTime(value));
+    private static DateTime Parse(string value)
+    {
+        string text = value.Trim();
+        DateTime wallClock = DateTimeOffset
+            .Parse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal)
+            .DateTime;
 
-    /// <summary>
-    /// Creates a new <see cref="DateTime"/> from a float (after casting to integer Ticks, kind unspecified).
-    /// </summary>
-    protected static DateTime Convert(float value) => Convert(new DateTime((int)value));
-
-    /// <summary>
-    /// Creates a new <see cref="DateTime"/> from a decimal (after casting to integer Ticks, kind unspecified).
-    /// </summary>
-    protected static DateTime Convert(decimal value) => Convert(new DateTime((int)value));
+        return text.EndsWith('Z') || text.EndsWith('z')
+            ? DateTime.SpecifyKind(wallClock, DateTimeKind.Utc)
+            : wallClock;
+    }
 
     /// <summary>Implicitly converts the value object to its underlying <see cref="DateTime"/> value.</summary>
     /// <param name="valueObject">The value object to convert.</param>
     public static implicit operator DateTime(DateTimeValueObject valueObject) => valueObject.Value;
 
     /// <summary>
-    /// Returns the string representation of the encapsulated <see cref="DateTime"/> value.
+    /// Returns the string representation of the encapsulated <see cref="DateTime"/> value in the ISO 8601 round-trip
+    /// format (<c>"O"</c>), in the invariant culture: the same text whatever the culture of the thread, with the
+    /// <see cref="DateTimeKind"/> written as <c>Z</c>, an offset or nothing. To format the value for display, use
+    /// <c>Value.ToString(format, culture)</c>.
     /// </summary>
-    /// <returns>The internal value (<see cref="Value"/>) as a string.</returns>
-    public sealed override string ToString() => Value.ToString();
+    /// <returns>The internal value (<see cref="Value"/>) as a culture-invariant ISO 8601 string.</returns>
+    public sealed override string ToString() => Value.ToString("O", CultureInfo.InvariantCulture);
 }

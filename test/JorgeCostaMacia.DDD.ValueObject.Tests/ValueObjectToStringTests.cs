@@ -45,12 +45,9 @@ public sealed class ValueObjectToStringTests
                 + string.Join(Environment.NewLine, violations));
     }
 
-    // Spot-check on the two levels the reflection test generalizes: a root and something derived from it.
+    // Spot-check on a value object derived from a root, the level the reflection test generalizes to. The roots
+    // have their own ToString tests.
     [Fact]
-    public void ToString_OnARootAndOnADerived_BothShowTheBareValue()
-    {
-        Assert.Equal("42", IntValueObject.From(42).ToString());
-        Assert.Equal("7", PageSizeValueObject.From(7).ToString());
-        Assert.Equal("user@host.com", EmailValueObject.From("user@host.com").ToString());
-    }
+    public void ToString_OnADerived_ShowsTheBareValue()
+        => Assert.Equal("7", PageSizeValueObject.From(7).ToString());
 }

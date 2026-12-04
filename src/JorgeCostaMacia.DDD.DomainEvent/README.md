@@ -28,7 +28,6 @@ A messaging library can extend the marker, so its own events fit an aggregate's 
 ## Documentation
 
 - [Aggregates, entities and events](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/aggregates.md): how a root collects its events and when they are published.
-- [samples/Shop](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/samples/Shop): an application with an `Orders` module that uses every package together.
 
 ## Requirements
 

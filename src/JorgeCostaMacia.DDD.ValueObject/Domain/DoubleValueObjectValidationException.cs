@@ -99,7 +99,7 @@ public class DoubleValueObjectValidationException : ValidationException
     ) : base(
         null,
         typeof(DoubleValueObjectValidationException).FullName ?? typeof(DoubleValueObjectValidationException).Name,
-        new Guid("f1b59bf1-2f0f-7072-a50f-4ad6e0d6eeca"),
+        new Guid("01a24356-b497-7c45-a967-15664ebf0d4b"),
         null,
         null,
         null,

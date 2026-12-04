@@ -8,18 +8,29 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This validator performs checks on the encapsulated <see cref="float"/> value.
-/// Specific validation rules (e.g., range checks, non-negative constraints, minimum/maximum allowed values)
-/// should be defined within the constructor.
+/// This validator rejects what is not a number: <see cref="float.NaN"/>, <see cref="float.PositiveInfinity"/> and
+/// <see cref="float.NegativeInfinity"/> are values of the type, but no measure or amount. Any other rule (a range, a
+/// sign) is the policy of a derived Value Object.
 /// </para>
+/// <list type="bullet">
+///     <item><description>
+///         <b>Finite:</b> The value is neither NaN nor an infinity.
+///     </description></item>
+/// </list>
 /// </remarks>
 public class FloatValueObjectValidator : AbstractValidator<FloatValueObject>
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="FloatValueObjectValidator"/> class.
-    /// Validation rules (if any) are defined within the body of this constructor.
+    /// Initializes a new instance of the <see cref="FloatValueObjectValidator"/> class and defines the validation
+    /// rules.
     /// </summary>
-    public FloatValueObjectValidator() { }
+    public FloatValueObjectValidator()
+    {
+        RuleFor(v => v.Value)
+            .Must(v => float.IsFinite(v))
+            .WithErrorCode("FiniteValidator")
+            .WithMessage("{PropertyName} must be a finite number");
+    }
 
     /// <summary>
     /// Fabricates a self-contained, ready-to-use instance of the validator.

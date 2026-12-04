@@ -119,8 +119,8 @@ public abstract class DomainException : System.Exception
     /// <see cref="DomainExceptionDefaults.AGGREGATE_HTTP_CODE"/> (500) if null.</param>
     /// <param name="aggregateOccurredAt">Optional timestamp of when this exception occurred. Defaults to
     /// <see cref="DateTime.UtcNow"/> if null.</param>
-    /// <param name="message">Optional exception message. If provided, it is appended to the metadata using the "=>"
-    /// separator.</param>
+    /// <param name="message">Optional exception message. If it has text, it is appended, trimmed, to the metadata
+    /// using the "=>" separator; a null, empty or whitespace message appends nothing.</param>
     /// <param name="innerException">Inner exception, if any.</param>
     protected DomainException(
         Guid? aggregateId,
@@ -131,7 +131,7 @@ public abstract class DomainException : System.Exception
         string? message,
         System.Exception? innerException
     ) : base(
-        $"{aggregateId ??= Guid.CreateVersion7()}/{(aggregateType ?? DomainExceptionDefaults.AGGREGATE_TYPE).Split('.').Last()}{(string.IsNullOrEmpty(message) ? string.Empty : " => " + message?.Trim())}",
+        Describe(aggregateId ??= Guid.CreateVersion7(), aggregateType, message),
         innerException
     )
     {
@@ -140,5 +140,26 @@ public abstract class DomainException : System.Exception
         AggregateCode = aggregateCode ?? DomainExceptionDefaults.AGGREGATE_CODE;
         AggregateHttpCode = aggregateHttpCode ?? DomainExceptionDefaults.AGGREGATE_HTTP_CODE;
         AggregateOccurredAt = aggregateOccurredAt ?? DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Gives the message of the exception: the aggregate identifier and the last segment of the type, then the
+    /// trimmed <paramref name="message"/> after the "=>" separator when it has text.
+    /// </summary>
+    /// <param name="aggregateId">The aggregate identifier.</param>
+    /// <param name="aggregateType">The aggregate type, or <see langword="null"/> for the default.</param>
+    /// <param name="message">The message that the caller gave, or <see langword="null"/>.</param>
+    /// <returns>The message of the exception.</returns>
+    private static string Describe(
+        Guid aggregateId,
+        string? aggregateType,
+        string? message
+    )
+    {
+        string type = (aggregateType ?? DomainExceptionDefaults.AGGREGATE_TYPE).Split('.').Last();
+
+        return string.IsNullOrWhiteSpace(message)
+            ? $"{aggregateId}/{type}"
+            : $"{aggregateId}/{type} => {message.Trim()}";
     }
 }

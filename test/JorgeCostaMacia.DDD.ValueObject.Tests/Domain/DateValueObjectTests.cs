@@ -15,6 +15,8 @@ public sealed class DateValueObjectTests
     public void Create_OnTheDayAfterTheFloor_AcceptsIt()
         => Assert.Equal(new DateOnly(1900, 1, 2), DateValueObject.Create(new DateOnly(1900, 1, 2)).Value);
 
+    // The test reads the clock before the validator does, so a midnight in between only moves the ceiling further
+    // away: the ceiling of the test is never after the validator's.
     [Fact]
     public void Create_OnTheCeiling_AcceptsIt()
     {
@@ -27,10 +29,12 @@ public sealed class DateValueObjectTests
     public void Create_OnTheFloor_ThrowsDateValueObjectValidationException()
         => Assert.Throws<DateValueObjectValidationException>(() => DateValueObject.Create(new DateOnly(1900, 1, 1)));
 
+    // Two days past the ceiling, so that the case still fails when a midnight passes between the test's read of the
+    // clock and the validator's.
     [Fact]
-    public void Create_OnTheDayAfterTheCeiling_ThrowsDateValueObjectValidationException()
+    public void Create_AfterTheCeiling_ThrowsDateValueObjectValidationException()
     {
-        DateOnly afterCeiling = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(100).AddDays(1);
+        DateOnly afterCeiling = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(100).AddDays(2);
 
         Assert.Throws<DateValueObjectValidationException>(() => DateValueObject.Create(afterCeiling));
     }
@@ -54,6 +58,10 @@ public sealed class DateValueObjectTests
     [Fact]
     public void FromOrNull_WithNoValue_ShortCircuitsToNull()
         => Assert.Null(DateValueObject.FromOrNull(null));
+
+    [Fact]
+    public void FromOrNull_WithAValue_MaterializesIt()
+        => Assert.Equal(new DateOnly(2026, 3, 15), DateValueObject.FromOrNull(new DateOnly(2026, 3, 15))!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()

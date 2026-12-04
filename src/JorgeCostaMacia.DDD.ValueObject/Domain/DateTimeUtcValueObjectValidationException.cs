@@ -104,7 +104,7 @@ public class DateTimeUtcValueObjectValidationException : DateTimeValueObjectVali
         null,
         typeof(DateTimeUtcValueObjectValidationException).FullName
             ?? typeof(DateTimeUtcValueObjectValidationException).Name,
-        new Guid("b6ac0653-0f46-4f9b-864d-c63036e2a11f"),
+        new Guid("01a24356-b48d-7734-a5dd-f83b12b68929"),
         null,
         null,
         null,

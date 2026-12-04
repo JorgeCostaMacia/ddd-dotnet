@@ -1,3 +1,4 @@
+using System.Globalization;
 using JorgeCostaMacia.DDD.ValueObject.Domain;
 
 namespace JorgeCostaMacia.DDD.ValueObject.Tests.Domain;
@@ -79,7 +80,7 @@ public sealed class DecimalValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(DecimalValueObject.FromOrNull(1.5m));
+        => Assert.Equal(1.5m, DecimalValueObject.FromOrNull(1.5m)!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -87,10 +88,25 @@ public sealed class DecimalValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(DecimalValueObject.CreateOrNull(1.5m));
-    // A record generates a ToString() that prints the type and its properties; the override replaces
-    // it with the bare value, which is what a log line or an interpolated string should show.
+        => Assert.Equal(1.5m, DecimalValueObject.CreateOrNull(1.5m)!.Value);
+    // ToString is culture-invariant: es-ES would write a decimal comma, and sv-SE a Unicode minus sign
+    // (U+2212) before a negative number.
     [Fact]
-    public void ToString_WithADecimal_ShowsTheBareValue()
-        => Assert.Equal(1.5m.ToString(), DecimalValueObject.From(1.5m).ToString());
+    public void ToString_InAnyCulture_ShowsTheInvariantValue()
+    {
+        CultureInfo culture = CultureInfo.CurrentCulture;
+
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("es-ES");
+            Assert.Equal("1234.5", DecimalValueObject.From(1234.5m).ToString());
+
+            CultureInfo.CurrentCulture = new CultureInfo("sv-SE");
+            Assert.Equal("-1234.5", DecimalValueObject.From(-1234.5m).ToString());
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+    }
 }

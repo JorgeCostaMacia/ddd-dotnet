@@ -1,0 +1,101 @@
+## Purpose
+
+Fixes how the date-time value objects read a string, combine a date with a time and bound a date, so a value never depends on the time zone of the server and never loses a part of its time.
+
+## ADDED Requirements
+
+### Requirement: A date-time string in UTC keeps its clock as UTC
+
+The protected string conversion of `DateTimeValueObject` SHALL read a value that ends in `Z` as the same clock time with kind Utc, in the invariant culture.
+
+#### Scenario: A value that ends in Z
+
+- GIVEN the text `2026-03-15T10:00:00Z`, WHEN a derived `DateTimeValueObject` converts it, THEN the result is 2026-03-15 10:00:00 with kind Utc
+
+### Requirement: A date-time string with an offset keeps its wall-clock time
+
+The protected string conversion of `DateTimeValueObject` SHALL read a value with an offset as the wall-clock time as written, with kind Unspecified: the offset is dropped, not applied.
+
+#### Scenario: A positive offset
+
+- GIVEN the text `2026-03-15T10:00:00+05:00`, WHEN a derived `DateTimeValueObject` converts it, THEN the result is 2026-03-15 10:00:00 with kind Unspecified
+
+#### Scenario: A late time with a negative offset stays on its day
+
+- GIVEN the text `2026-03-15T23:30:00-03:00`, WHEN a derived `DateTimeValueObject` converts it, THEN the result is 2026-03-15 23:30:00
+
+#### Scenario: A value in GMT
+
+- GIVEN the text `Sun, 15 Mar 2026 10:00:00 GMT`, WHEN a derived `DateTimeValueObject` converts it, THEN the result is 2026-03-15 10:00:00 with kind Unspecified
+
+#### Scenario: The last hour of the range
+
+- GIVEN the text `9999-12-31T23:30:00+00:00`, WHEN a derived `DateTimeValueObject` converts it on a server in any time zone, THEN the result is 9999-12-31 23:30:00 with kind Unspecified
+
+### Requirement: A date-time string without a zone stays unspecified
+
+The protected string conversion of `DateTimeValueObject` SHALL read a value without a zone as the time as written, with kind Unspecified, and never through the time zone of the server.
+
+#### Scenario: A value without a zone
+
+- GIVEN the text `2026-03-15T10:00:00`, WHEN a derived `DateTimeValueObject` converts it, THEN the result is 2026-03-15 10:00:00 with kind Unspecified
+
+### Requirement: A UTC date-time string with a zone gives the same instant
+
+The protected string conversion of `DateTimeUtcValueObject` SHALL read a value with a zone (`Z` or an offset) as the same instant in UTC.
+
+#### Scenario: A positive offset
+
+- GIVEN the text `2026-03-15T10:00:00+05:00`, WHEN a derived `DateTimeUtcValueObject` converts it, THEN the result is 2026-03-15 05:00:00 with kind Utc
+
+#### Scenario: A value that ends in Z
+
+- GIVEN the text `2026-03-15T10:00:00Z`, WHEN a derived `DateTimeUtcValueObject` converts it, THEN the result is 2026-03-15 10:00:00 with kind Utc
+
+### Requirement: A UTC date-time string without a zone is taken as UTC
+
+The protected string conversion of `DateTimeUtcValueObject` SHALL read a value without a zone as a UTC time, with the clock time as written.
+
+#### Scenario: A value without a zone
+
+- GIVEN the text `2026-03-15T10:00:00`, WHEN a derived `DateTimeUtcValueObject` converts it, THEN the result is 2026-03-15 10:00:00 with kind Utc
+
+### Requirement: Every UTC conversion gives a UTC value
+
+Every protected conversion of `DateTimeUtcValueObject` SHALL give a value of kind Utc: from a `DateTime`, from a date and a time, from a `DateOnly` and a `TimeOnly`, from a string and from a date string and a time string.
+
+#### Scenario: A date string and a time string with an offset
+
+- GIVEN the texts `2026-03-15` and `10:00:00+05:00`, WHEN a derived `DateTimeUtcValueObject` converts them, THEN the result is 2026-03-15 05:00:00 with kind Utc
+
+#### Scenario: A time with an offset that crosses midnight
+
+- GIVEN the texts `2026-03-15` and `02:00:00+05:00`, WHEN a derived `DateTimeUtcValueObject` converts them, THEN the date and the time are one moment in the zone of the time, and the result is 2026-03-14 21:00:00 with kind Utc
+
+#### Scenario: A DateOnly and a TimeOnly
+
+- GIVEN the date 2026-03-15 and the time 14:30:45, WHEN a derived `DateTimeUtcValueObject` converts them, THEN the result is 2026-03-15 14:30:45 with kind Utc
+
+### Requirement: A date and a time combine exact to the tick
+
+The protected conversion of a date and a time SHALL combine the date of the first value with the whole time of day of the second, to the tick. In `DateTimeValueObject` the result keeps the kind of the date. In `DateTimeUtcValueObject` the result is brought to UTC by the kind of the date.
+
+#### Scenario: A time with sub-millisecond ticks
+
+- GIVEN the date 2026-03-15 with kind Utc and the time 14:30:45 plus 1234567 ticks, WHEN a derived `DateTimeValueObject` combines them, THEN the result is 2026-03-15 14:30:45 plus 1234567 ticks with kind Utc
+
+#### Scenario: An unspecified date in the UTC value object
+
+- GIVEN the date 2026-03-15 with kind Unspecified and the time 14:30:45 plus 1234567 ticks, WHEN a derived `DateTimeUtcValueObject` combines them, THEN the result is 2026-03-15 14:30:45 plus 1234567 ticks with kind Utc
+
+### Requirement: The whole ceiling day is accepted
+
+The validated creation of `DateTimeValueObject` and `DateTimeUtcValueObject` SHALL accept any time of the day a hundred years from the current UTC date, and reject any later time.
+
+#### Scenario: Noon on the ceiling day
+
+- GIVEN the current UTC date plus a hundred years at 12:00, WHEN a `DateTimeValueObject` is created with validation, THEN it is created with that value
+
+#### Scenario: Midnight after the ceiling day
+
+- GIVEN the current UTC date plus a hundred years and one day at 00:00, WHEN a `DateTimeValueObject` is created with validation, THEN it fails with the `DateTimeValueObjectValidationException`

@@ -8,18 +8,29 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This validator performs checks on the encapsulated <see cref="double"/> value.
-/// Specific validation rules (e.g., range checks, non-negative constraints, minimum/maximum allowed values)
-/// should be defined within the constructor.
+/// This validator rejects what is not a number: <see cref="double.NaN"/>, <see cref="double.PositiveInfinity"/> and
+/// <see cref="double.NegativeInfinity"/> are values of the type, but no measure or amount. Any other rule (a range, a
+/// sign) is the policy of a derived Value Object.
 /// </para>
+/// <list type="bullet">
+///     <item><description>
+///         <b>Finite:</b> The value is neither NaN nor an infinity.
+///     </description></item>
+/// </list>
 /// </remarks>
 public class DoubleValueObjectValidator : AbstractValidator<DoubleValueObject>
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="DoubleValueObjectValidator"/> class.
-    /// Validation rules (if any) are defined within the body of this constructor.
+    /// Initializes a new instance of the <see cref="DoubleValueObjectValidator"/> class and defines the validation
+    /// rules.
     /// </summary>
-    public DoubleValueObjectValidator() { }
+    public DoubleValueObjectValidator()
+    {
+        RuleFor(v => v.Value)
+            .Must(v => double.IsFinite(v))
+            .WithErrorCode("FiniteValidator")
+            .WithMessage("{PropertyName} must be a finite number");
+    }
 
     /// <summary>
     /// Fabricates a self-contained, ready-to-use instance of the validator.

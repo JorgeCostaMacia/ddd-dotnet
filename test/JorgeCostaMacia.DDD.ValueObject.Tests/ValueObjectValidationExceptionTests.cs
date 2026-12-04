@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Reflection;
 using FluentValidation.Results;
+using JorgeCostaMacia.DDD.Exception.Domain;
 using JorgeCostaMacia.DDD.ValueObject.Domain;
 
 namespace JorgeCostaMacia.DDD.ValueObject.Tests;
@@ -57,17 +58,26 @@ public sealed class ValueObjectValidationExceptionTests
             Assert.Single(Read<ImmutableList<ValidationFailure>>(instance, "Validations")).ErrorMessage);
     }
 
-    // Every code is distinct: two value objects failing must not report the same error identity.
+    // Every code is a UUIDv7 and distinct, the default codes of the Exception package included: two errors must
+    // not report the same identity.
     [Fact]
-    public void FailuresConstructor_AcrossEveryException_StampsADistinctCode()
+    public void FailuresConstructor_AcrossEveryException_StampsADistinctVersion7Code()
     {
         List<ValidationFailure> failures = new List<ValidationFailure> { new ValidationFailure("Value", "boom") };
-        List<Guid> codes = new List<Guid>();
+        List<Guid> codes = new List<Guid>
+        {
+            DomainExceptionDefaults.AGGREGATE_CODE,
+            ErrorExceptionDefaults.AGGREGATE_CODE,
+            ExistExceptionDefaults.AGGREGATE_CODE,
+            NotFoundExceptionDefaults.AGGREGATE_CODE,
+            ValidationExceptionDefaults.AGGREGATE_CODE,
+        };
         foreach (Type exception in _exceptions)
         {
             codes.Add(Read<Guid>(Construct(exception, new object?[] { failures, null }), "AggregateCode"));
         }
 
+        Assert.All(codes, code => Assert.Equal(7, code.Version));
         Assert.Equal(codes.Count, codes.Distinct().Count());
     }
 
@@ -84,8 +94,9 @@ public sealed class ValueObjectValidationExceptionTests
         });
 
         Assert.NotEqual(Guid.Empty, Read<Guid>(instance, "AggregateId"));
-        Assert.NotEqual(Guid.Empty, Read<Guid>(instance, "AggregateCode"));
-        Assert.Equal(400, Read<int>(instance, "AggregateHttpCode"));
+        Assert.Equal(ValidationExceptionDefaults.AGGREGATE_TYPE, Read<string>(instance, "AggregateType"));
+        Assert.Equal(ValidationExceptionDefaults.AGGREGATE_CODE, Read<Guid>(instance, "AggregateCode"));
+        Assert.Equal(ValidationExceptionDefaults.AGGREGATE_HTTP_CODE, Read<int>(instance, "AggregateHttpCode"));
         Assert.NotEqual(default, Read<DateTime>(instance, "AggregateOccurredAt"));
     }
 

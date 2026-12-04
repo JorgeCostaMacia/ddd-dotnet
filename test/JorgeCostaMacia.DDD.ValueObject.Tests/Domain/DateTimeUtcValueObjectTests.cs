@@ -1,3 +1,4 @@
+using System.Globalization;
 using JorgeCostaMacia.DDD.ValueObject.Domain;
 
 namespace JorgeCostaMacia.DDD.ValueObject.Tests.Domain;
@@ -89,9 +90,98 @@ public sealed class DateTimeUtcValueObjectTests
         Assert.Equal(DateTimeKind.Utc, result.Kind);
     }
 
+    // The string rule of the UTC base: a zone gives the same instant in UTC, no zone is taken as UTC. The time zone
+    // of the machine never takes part.
+    [Fact]
+    public void Convert_FromAStringWithAnOffset_GivesTheSameInstantInUtc()
+    {
+        DateTime result = TestUtc.Convert("2026-03-15T10:00:00+05:00");
+
+        Assert.Equal(new DateTime(2026, 3, 15, 5, 0, 0), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    [Fact]
+    public void Convert_FromAStringInUtc_KeepsIt()
+    {
+        DateTime result = TestUtc.Convert("2026-03-15T10:00:00Z");
+
+        Assert.Equal(new DateTime(2026, 3, 15, 10, 0, 0), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    [Fact]
+    public void Convert_FromAStringWithoutAZone_TakesItAsUtc()
+    {
+        DateTime result = TestUtc.Convert("2026-03-15T10:00:00");
+
+        Assert.Equal(new DateTime(2026, 3, 15, 10, 0, 0), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    [Fact]
+    public void Convert_FromDateAndTimeStrings_GivesUtc()
+    {
+        DateTime result = TestUtc.Convert("2026-03-15", "10:00:00+05:00");
+
+        Assert.Equal(new DateTime(2026, 3, 15, 5, 0, 0), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    // The date and the time are one moment in the zone of the time, so the UTC instant can fall on another day.
+    [Theory]
+    [InlineData("2026-03-15", "02:00:00+05:00", "2026-03-14T21:00:00")]
+    [InlineData("2026-03-15", "22:00:00-03:00", "2026-03-16T01:00:00")]
+    [InlineData("2026-03-15", "10:00:00Z", "2026-03-15T10:00:00")]
+    [InlineData("2026-03-15", "10:00:00", "2026-03-15T10:00:00")]
+    public void Convert_FromDateAndTimeStrings_CrossesMidnightWithTheOffset(
+        string date,
+        string time,
+        string expected
+    )
+    {
+        DateTime result = TestUtc.Convert(date, time);
+
+        Assert.Equal(DateTime.Parse(expected, CultureInfo.InvariantCulture), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    // The time of day is taken whole, to the tick, and an unspecified date is taken as UTC.
+    [Fact]
+    public void Convert_FromDateAndTime_KeepsTheTicksAndGivesUtc()
+    {
+        DateTime date = new DateTime(2026, 3, 15);
+        DateTime time = new DateTime(2001, 1, 1, 14, 30, 45).AddTicks(1234567);
+
+        DateTime result = TestUtc.Convert(date, time);
+
+        Assert.Equal(new DateTime(2026, 3, 15, 14, 30, 45).AddTicks(1234567), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    [Fact]
+    public void Convert_FromDateOnlyAndTimeOnly_GivesUtc()
+    {
+        DateTime result = TestUtc.Convert(new DateOnly(2026, 3, 15), new TimeOnly(14, 30, 45));
+
+        Assert.Equal(new DateTime(2026, 3, 15, 14, 30, 45), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
     public record TestUtc : DateTimeUtcValueObject
     {
         public TestUtc(DateTime value) : base(value) { }
+
+        public static new DateTime Convert(string value) => DateTimeUtcValueObject.Convert(value);
+
+        public static new DateTime Convert(string valueDate, string valueTime)
+            => DateTimeUtcValueObject.Convert(valueDate, valueTime);
+
+        public static new DateTime Convert(DateTime valueDate, DateTime valueTime)
+            => DateTimeUtcValueObject.Convert(valueDate, valueTime);
+
+        public static new DateTime Convert(DateOnly valueDate, TimeOnly valueTime)
+            => DateTimeUtcValueObject.Convert(valueDate, valueTime);
 
         public static DateTime ConvertToUtc(
             DateTime value,
@@ -111,7 +201,9 @@ public sealed class DateTimeUtcValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(DateTimeUtcValueObject.FromOrNull(new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)));
+        => Assert.Equal(
+            new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+            DateTimeUtcValueObject.FromOrNull(new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -119,7 +211,9 @@ public sealed class DateTimeUtcValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(DateTimeUtcValueObject.CreateOrNull(new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)));
+        => Assert.Equal(
+            new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+            DateTimeUtcValueObject.CreateOrNull(new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))!.Value);
 
     // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
     [Fact]

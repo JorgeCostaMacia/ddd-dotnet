@@ -1,3 +1,5 @@
+using System.Globalization;
+using FluentValidation.Results;
 using JorgeCostaMacia.DDD.ValueObject.Domain;
 
 namespace JorgeCostaMacia.DDD.ValueObject.Tests.Domain;
@@ -43,6 +45,15 @@ public sealed class DoubleValueObjectTests
     public void Convert_FromString_ReadsAnExponent()
         => Assert.Equal(1000d, TestDouble.Convert("1e3"));
 
+    // A number out of the double range would parse as an infinity: it throws instead.
+    [Theory]
+    [InlineData("1e309")]
+    [InlineData("-1e309")]
+    [InlineData("Infinity")]
+    [InlineData("-Infinity")]
+    public void Convert_FromAnOutOfRangeString_Throws(string value)
+        => Assert.Throws<OverflowException>(() => TestDouble.Convert(value));
+
     [Fact]
     public void Convert_FromOtherNumericTypesAndBool_ReturnsTheEquivalentValue()
     {
@@ -79,7 +90,7 @@ public sealed class DoubleValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(DoubleValueObject.FromOrNull(1.5d));
+        => Assert.Equal(1.5d, DoubleValueObject.FromOrNull(1.5d)!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -87,10 +98,44 @@ public sealed class DoubleValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(DoubleValueObject.CreateOrNull(1.5d));
-    // A record generates a ToString() that prints the type and its properties; the override replaces
-    // it with the bare value, which is what a log line or an interpolated string should show.
+        => Assert.Equal(1.5d, DoubleValueObject.CreateOrNull(1.5d)!.Value);
+    // ToString is culture-invariant: es-ES would write a decimal comma, and sv-SE a Unicode minus sign
+    // (U+2212) before a negative number.
     [Fact]
-    public void ToString_WithADouble_ShowsTheBareValue()
-        => Assert.Equal(1.5d.ToString(), DoubleValueObject.From(1.5d).ToString());
+    public void ToString_InAnyCulture_ShowsTheInvariantValue()
+    {
+        CultureInfo culture = CultureInfo.CurrentCulture;
+
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("es-ES");
+            Assert.Equal("1234.5", DoubleValueObject.From(1234.5d).ToString());
+
+            CultureInfo.CurrentCulture = new CultureInfo("sv-SE");
+            Assert.Equal("-1234.5", DoubleValueObject.From(-1234.5d).ToString());
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+    }
+
+    // NaN and the infinities are values of the type but no number: the validator rejects them.
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void Create_WithANonFiniteValue_ThrowsTheFiniteFailure(double value)
+    {
+        DoubleValueObjectValidationException exception =
+            Assert.Throws<DoubleValueObjectValidationException>(() => DoubleValueObject.Create(value));
+
+        ValidationFailure failure = Assert.Single(exception.Validations);
+        Assert.Equal("FiniteValidator", failure.ErrorCode);
+        Assert.Equal("Value must be a finite number", failure.ErrorMessage);
+    }
+
+    [Fact]
+    public void From_WithNaN_DoesNotValidate()
+        => Assert.True(double.IsNaN(DoubleValueObject.From(double.NaN).Value));
 }

@@ -34,12 +34,22 @@ public abstract class Aggregate : IAggregate
     }
 
     /// <inheritdoc/>
+    /// <remarks>The sequence is enumerated once.</remarks>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="events"/> is null.</exception>
+    /// <exception cref="ArgumentException">Thrown when an element of <paramref name="events"/> is null; then no event
+    /// is added.</exception>
     public void AddEvents(IEnumerable<IDomainEvent> events)
     {
         ArgumentNullException.ThrowIfNull(events);
 
-        _events.AddRange(events);
+        List<IDomainEvent> added = events.ToList();
+
+        if (added.Any(e => e is null))
+        {
+            throw new ArgumentException("An event is null.", nameof(events));
+        }
+
+        _events.AddRange(added);
     }
 
     /// <inheritdoc/>

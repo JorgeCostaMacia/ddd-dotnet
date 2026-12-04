@@ -6,7 +6,7 @@ namespace JorgeCostaMacia.DDD.Exception.Tests.Domain;
 public sealed class ExceptionDefaultsTests
 {
     [Fact]
-    public void AggregateCode_AcrossEveryDefaultsClass_IsDistinct()
+    public void AggregateCode_AcrossEveryDefaultsClass_IsDistinctAndVersion7()
     {
         Guid[] codes = new Guid[]
         {
@@ -17,6 +17,7 @@ public sealed class ExceptionDefaultsTests
             ValidationExceptionDefaults.AGGREGATE_CODE,
         };
 
+        Assert.All(codes, code => Assert.Equal(7, code.Version));
         Assert.Equal(codes.Length, codes.Distinct().Count());
     }
 

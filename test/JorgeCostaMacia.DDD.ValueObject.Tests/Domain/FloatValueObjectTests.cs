@@ -1,3 +1,5 @@
+using System.Globalization;
+using FluentValidation.Results;
 using JorgeCostaMacia.DDD.ValueObject.Domain;
 
 namespace JorgeCostaMacia.DDD.ValueObject.Tests.Domain;
@@ -43,6 +45,27 @@ public sealed class FloatValueObjectTests
     public void Convert_FromString_ReadsAnExponent()
         => Assert.Equal(1000f, TestFloat.Convert("1e3"));
 
+    // A number out of the float range would come out as an infinity: it throws instead.
+    [Theory]
+    [InlineData("1e39")]
+    [InlineData("-1e39")]
+    [InlineData("Infinity")]
+    [InlineData("-Infinity")]
+    public void Convert_FromAnOutOfRangeString_Throws(string value)
+        => Assert.Throws<OverflowException>(() => TestFloat.Convert(value));
+
+    [Theory]
+    [InlineData(1e39)]
+    [InlineData(-1e39)]
+    [InlineData(double.MaxValue)]
+    public void Convert_FromAnOutOfRangeDouble_Throws(double value)
+        => Assert.Throws<OverflowException>(() => TestFloat.Convert(value));
+
+    // An infinity was already one: the cast does not create it, so it goes on to the validator.
+    [Fact]
+    public void Convert_FromAnInfiniteDouble_KeepsTheInfinity()
+        => Assert.Equal(float.PositiveInfinity, TestFloat.Convert(double.PositiveInfinity));
+
     [Fact]
     public void Convert_FromOtherNumericTypesAndBool_ReturnsTheEquivalentValue()
     {
@@ -79,7 +102,7 @@ public sealed class FloatValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(FloatValueObject.FromOrNull(1.5f));
+        => Assert.Equal(1.5f, FloatValueObject.FromOrNull(1.5f)!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -87,10 +110,44 @@ public sealed class FloatValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(FloatValueObject.CreateOrNull(1.5f));
-    // A record generates a ToString() that prints the type and its properties; the override replaces
-    // it with the bare value, which is what a log line or an interpolated string should show.
+        => Assert.Equal(1.5f, FloatValueObject.CreateOrNull(1.5f)!.Value);
+    // ToString is culture-invariant: es-ES would write a decimal comma, and sv-SE a Unicode minus sign
+    // (U+2212) before a negative number.
     [Fact]
-    public void ToString_WithAFloat_ShowsTheBareValue()
-        => Assert.Equal(1.5f.ToString(), FloatValueObject.From(1.5f).ToString());
+    public void ToString_InAnyCulture_ShowsTheInvariantValue()
+    {
+        CultureInfo culture = CultureInfo.CurrentCulture;
+
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("es-ES");
+            Assert.Equal("1234.5", FloatValueObject.From(1234.5f).ToString());
+
+            CultureInfo.CurrentCulture = new CultureInfo("sv-SE");
+            Assert.Equal("-1234.5", FloatValueObject.From(-1234.5f).ToString());
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+    }
+
+    // NaN and the infinities are values of the type but no number: the validator rejects them.
+    [Theory]
+    [InlineData(float.NaN)]
+    [InlineData(float.PositiveInfinity)]
+    [InlineData(float.NegativeInfinity)]
+    public void Create_WithANonFiniteValue_ThrowsTheFiniteFailure(float value)
+    {
+        FloatValueObjectValidationException exception =
+            Assert.Throws<FloatValueObjectValidationException>(() => FloatValueObject.Create(value));
+
+        ValidationFailure failure = Assert.Single(exception.Validations);
+        Assert.Equal("FiniteValidator", failure.ErrorCode);
+        Assert.Equal("Value must be a finite number", failure.ErrorMessage);
+    }
+
+    [Fact]
+    public void From_WithNaN_DoesNotValidate()
+        => Assert.True(float.IsNaN(FloatValueObject.From(float.NaN).Value));
 }

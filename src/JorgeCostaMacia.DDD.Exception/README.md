@@ -38,7 +38,6 @@ The types are abstract: a bounded context derives one concrete exception for eac
 ## Documentation
 
 - [Exceptions](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/exceptions.md): the metadata, the fixed code, and the two constructors of a concrete exception.
-- [samples/Shop](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/samples/Shop): an application with an `Orders` module that uses every package together.
 
 ## Requirements
 

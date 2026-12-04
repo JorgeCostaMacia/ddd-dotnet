@@ -125,7 +125,7 @@ public sealed class StringValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(StringValueObject.FromOrNull("hi"));
+        => Assert.Equal("hi", StringValueObject.FromOrNull("  hi  ")!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -133,5 +133,5 @@ public sealed class StringValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(StringValueObject.CreateOrNull("hi"));
+        => Assert.Equal("hi", StringValueObject.CreateOrNull("  hi  ")!.Value);
 }

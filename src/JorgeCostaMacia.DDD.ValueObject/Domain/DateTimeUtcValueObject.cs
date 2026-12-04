@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentValidation;
 
 namespace JorgeCostaMacia.DDD.ValueObject.Domain;
@@ -15,9 +16,10 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// protected <see cref="Convert(DateTime, TimeZoneInfo)"/> helper, which handles daylight-saving gaps.
 /// </para>
 /// <para>
-/// It exposes the three-verb creation surface: the constructor hydrates (stores the value <b>as-is</b>, e.g.
+/// It exposes a constructor and four factories: the constructor hydrates (stores the value <b>as-is</b>, e.g.
 /// ORM materialization), <see cref="From(DateTime)"/> converts (brings it to UTC, unvalidated) and
 /// <see cref="Create(DateTime)"/> fabricates validated.
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// </remarks>
 public record DateTimeUtcValueObject : DateTimeValueObject
@@ -99,6 +101,48 @@ public record DateTimeUtcValueObject : DateTimeValueObject
         => value.Kind == DateTimeKind.Local ? value.ToUniversalTime() : DateTime.SpecifyKind(value, DateTimeKind.Utc);
 
     /// <summary>
+    /// Combines the date part of the first parameter with the time of day of the second parameter, exact to the
+    /// tick, and brings the result to UTC through <see cref="Convert(DateTime)"/>, by the
+    /// <see cref="DateTimeKind"/> of <paramref name="valueDate"/>.
+    /// </summary>
+    protected static new DateTime Convert(DateTime valueDate, DateTime valueTime)
+        => Convert(valueDate.Date + valueTime.TimeOfDay);
+
+    /// <summary>
+    /// Combines a <see cref="DateOnly"/> and a <see cref="TimeOnly"/>, taken as a UTC date and time, into a
+    /// <see cref="DateTime"/> of kind <see cref="DateTimeKind.Utc"/>.
+    /// </summary>
+    protected static new DateTime Convert(DateOnly valueDate, TimeOnly valueTime)
+        => Convert(valueDate.ToDateTime(valueTime));
+
+    /// <summary>
+    /// Parses a string into a UTC <see cref="DateTime"/>, trimming whitespace first, in the invariant culture. A
+    /// value with a zone (<c>Z</c> or an offset) gives the same instant in UTC. A value without a zone is taken as
+    /// UTC, with the clock time as written. The time zone of the server never takes part.
+    /// </summary>
+    protected static new DateTime Convert(string value) => Convert(Parse(value));
+
+    /// <summary>
+    /// Parses separate date and time strings, trimming whitespace first, in the invariant culture, and combines the
+    /// date as written with the clock time of the second into one moment in the zone of the time, then gives that
+    /// moment in UTC: <c>2026-06-01</c> and <c>02:00+05:00</c> give <c>2026-05-31T21:00Z</c>. A time without a zone
+    /// is taken as UTC. The time zone of the server never takes part.
+    /// </summary>
+    protected static new DateTime Convert(string valueDate, string valueTime)
+    {
+        DateOnly date = DateOnly.FromDateTime(
+            DateTimeOffset.Parse(valueDate.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal)
+                .DateTime);
+        DateTimeOffset time = DateTimeOffset.Parse(
+            valueTime.Trim(),
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal);
+
+        return Convert(
+            new DateTimeOffset(date.ToDateTime(TimeOnly.FromTimeSpan(time.TimeOfDay)), time.Offset).UtcDateTime);
+    }
+
+    /// <summary>
     /// Treats <paramref name="value"/> as a local time in <paramref name="fromTimeZone"/> and converts it to UTC.
     /// If the value falls in a daylight-saving spring-forward gap (a non-existent local time), it is shifted
     /// forward by the zone's daylight delta so it lands on a valid instant.
@@ -120,6 +164,14 @@ public record DateTimeUtcValueObject : DateTimeValueObject
 
         return TimeZoneInfo.ConvertTimeToUtc(local, fromTimeZone);
     }
+
+    /// <summary>
+    /// Parses a trimmed string in the invariant culture with <see cref="DateTimeStyles.AdjustToUniversal"/>: a value
+    /// with a zone gives the same instant in UTC, and a value without one keeps its clock time, with
+    /// <see cref="DateTimeKind.Unspecified"/>.
+    /// </summary>
+    private static DateTime Parse(string value)
+        => DateTime.Parse(value.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal);
 
     /// <summary>
     /// Returns the daylight-saving delta of <paramref name="fromTimeZone"/> applicable to <paramref name="value"/>
