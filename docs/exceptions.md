@@ -1,6 +1,6 @@
 # Exceptions
 
-`JorgeCostaMacia.DDD.Exception` gives a small hierarchy of abstract domain exceptions. Each one carries metadata to trace it across logs and API responses. A bounded context derives one concrete exception for each error it can raise. [samples/Shop](../samples/Shop) has `OrderNotFoundException`, `OrderExistException` and a validation exception for each validated type.
+`JorgeCostaMacia.DDD.Exception` gives a small hierarchy of abstract domain exceptions. Each one carries metadata to trace it across logs and API responses. A bounded context derives one concrete exception for each error it can raise: an `Orders` module, for example, has `OrderNotFoundException`, `OrderExistException` and a validation exception for each validated type.
 
 ## The hierarchy
 
@@ -24,7 +24,7 @@ A domain error states a business problem. A timeout or a lost connection is not 
 | `AggregateHttpCode` | The HTTP status. An API can answer with it; elsewhere it is metadata. |
 | `AggregateOccurredAt` | When it occurred, in UTC. |
 
-`Message` starts with the id and the type name, `<id>/<Type> => <message>`, so a plain-text log line can be traced. A `ValidationException` without a message joins its failures, `Property: message; …`.
+`Message` starts with the id and the type name, `<id>/<Type> => <message>`, so a plain-text log line can be traced. A message that is null, empty or whitespace adds no ` => `. A `ValidationException` without a message, or with one of only whitespace, joins its failures, `Property: message; …`.
 
 ## The code
 

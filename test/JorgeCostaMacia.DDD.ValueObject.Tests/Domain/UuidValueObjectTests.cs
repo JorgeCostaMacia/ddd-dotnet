@@ -65,7 +65,11 @@ public sealed class UuidValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(UuidValueObject.FromOrNull(Guid.NewGuid()));
+    {
+        Guid id = Guid.NewGuid();
+
+        Assert.Equal(id, UuidValueObject.FromOrNull(id)!.Value);
+    }
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -73,7 +77,11 @@ public sealed class UuidValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(UuidValueObject.CreateOrNull(Guid.NewGuid()));
+    {
+        Guid id = Guid.NewGuid();
+
+        Assert.Equal(id, UuidValueObject.CreateOrNull(id)!.Value);
+    }
 
     // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
     [Fact]

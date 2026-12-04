@@ -36,7 +36,6 @@ IEnumerable<IDomainEvent> events = order.PullEvents();
 
 - [Aggregates, entities and events](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/aggregates.md): the root, `From` and `Create`, and when to pull the events.
 - [Validation](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/validation.md): the aggregate's validator, which composes the validators of its parts.
-- [samples/Shop](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/samples/Shop): an application with an `Orders` module that uses every package together.
 
 ## Requirements
 

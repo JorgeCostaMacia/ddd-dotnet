@@ -84,7 +84,7 @@ public sealed class UriValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(UriValueObject.FromOrNull(_uri));
+        => Assert.Equal(_uri, UriValueObject.FromOrNull(_uri)!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -92,7 +92,7 @@ public sealed class UriValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(UriValueObject.CreateOrNull(_uri));
+        => Assert.Equal(_uri, UriValueObject.CreateOrNull(_uri)!.Value);
 
     // The base has no invalid non-null URI to supply: a relative one is as valid as an absolute one.
     [Fact]

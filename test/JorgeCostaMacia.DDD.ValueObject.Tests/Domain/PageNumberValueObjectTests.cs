@@ -31,7 +31,7 @@ public sealed class PageNumberValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(PageNumberValueObject.FromOrNull(1));
+        => Assert.Equal(1, PageNumberValueObject.FromOrNull(1)!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -39,7 +39,7 @@ public sealed class PageNumberValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(PageNumberValueObject.CreateOrNull(1));
+        => Assert.Equal(1, PageNumberValueObject.CreateOrNull(1)!.Value);
 
     // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
     [Fact]

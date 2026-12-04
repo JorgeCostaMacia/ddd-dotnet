@@ -7,7 +7,7 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This class inherits from <see cref="StringValueObject"/> and redefines the three-verb creation surface
+/// This class inherits from <see cref="StringValueObject"/> and redefines the four-factory creation surface
 /// for its own type: the constructor hydrates (ORMs, deserializers), <see cref="From(string)"/> converts
 /// (normalizes by trimming, unvalidated) and <see cref="Create(string)"/> fabricates validated.
 /// </para>

@@ -71,6 +71,34 @@ public sealed class AggregateTests
     }
 
     [Fact]
+    public void AddEvents_WithANullElement_ThrowsAndAddsNothing()
+    {
+        TestAggregate aggregate = new TestAggregate();
+
+        Assert.Throws<ArgumentException>(() => aggregate.AddEvents(new IDomainEvent[] { new TestEvent(1), null! }));
+        Assert.Empty(aggregate.PullEvents());
+    }
+
+    [Fact]
+    public void AddEvents_WithALazySequence_EnumeratesItOnce()
+    {
+        TestAggregate aggregate = new TestAggregate();
+        int created = 0;
+        IEnumerable<IDomainEvent> events = Enumerable.Range(1, 2)
+            .Select(id =>
+            {
+                created++;
+
+                return (IDomainEvent)new TestEvent(id);
+            });
+
+        aggregate.AddEvents(events);
+
+        Assert.Equal(2, created);
+        Assert.Equal(2, aggregate.PullEvents().Count());
+    }
+
+    [Fact]
     public void AddEvents_EmptyRange_KeepsListEmpty()
     {
         TestAggregate aggregate = new TestAggregate();

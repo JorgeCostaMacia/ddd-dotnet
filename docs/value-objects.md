@@ -1,6 +1,6 @@
 # Value objects
 
-`JorgeCostaMacia.DDD.ValueObject` gives one immutable `record` for each primitive and for a few semantic types. Each one has the same creation surface, a FluentValidation validator and a typed validation exception. A value object of your own derives from the base that holds its primitive. [samples/Shop](../samples/Shop) has five of them, one for each field of an order.
+`JorgeCostaMacia.DDD.ValueObject` gives one immutable `record` for each primitive and for a few semantic types. Each one has the same creation surface, a FluentValidation validator and a typed validation exception. A value object of your own derives from the base that holds its primitive, as `OrderQuantity` does below.
 
 ## The creation surface
 
@@ -17,7 +17,10 @@ Every value object has a hydration constructor and four static factories, all on
 - **The `OrNull` pair is about absence, not failure.** It answers "the field did not come: what do I build?". A value that did come is still converted, and `CreateOrNull` still validates it. That is why there is no `TryFrom`: `From` cannot fail, so there is nothing to try. There is no `FromOrDefault` either: to coerce an out-of-range value hides the caller's mistake.
 - **`CreateOrNull` branches on what `FromOrNull` returned** (`vo?.Validate()`), not on the input. It stays correct if a `From` ever maps a sentinel value to absence.
 - **One input type per value object.** A second overload of a factory (`FromOrNull(string?)` and `FromOrNull(int?)`) makes `FromOrNull(null)` ambiguous (`CS0121`). The caller converts any other primitive.
-- `Value` holds the primitive. An implicit operator converts a value object to its primitive, and `ToString()` returns the value's text.
+- `Value` holds the primitive. An implicit operator converts a value object to its primitive.
+- **`ToString()` is culture-invariant**: it returns the same text whatever the culture of the thread. A number is written in the invariant culture, a `DateTime` in the ISO 8601 round-trip format (`"O"`), a `DateOnly` as `yyyy-MM-dd`, a `TimeOnly` as `HH:mm:ss.FFFFFFF` and a `byte[]` as Base64. To format a value for display, the caller uses `Value.ToString(format, culture)`.
+- **Two value objects are equal when they have the same type and the same value.** `ByteValueObject` compares the content of its arrays, not their references. `UriValueObject` follows `Uri.Equals`, so two URIs that differ only in the fragment are equal.
+- **`ByteValueObject` keeps the array it receives**, without a copy. Neither the code that creates it nor a reader of `Value` must modify that array.
 
 ## A value object of your own
 
@@ -58,7 +61,8 @@ The type reaches its validator through one `private void Validate()`. How to wri
 
 Each base has a `protected static Convert` that takes the input to the base's representation. Every factory goes through it, and nothing else changes a value.
 
-- `StringValueObject` trims. `DateTimeUtcValueObject` gives an instant in UTC: a `Local` value is converted, and an `Unspecified` one is taken as UTC. `DateValueObject` and `TimeValueObject` take the date or the time of a `DateTime`. `UuidValueObject` parses a trimmed string.
+- `StringValueObject` trims. `GroupByValueObject`, `OrderByValueObject` and `OrderTypeValueObject` also convert to upper case: `OrderByValueObject.From("createdAt")` gives `CREATEDAT`. `DateTimeUtcValueObject` gives an instant in UTC: a `Local` value is converted, and an `Unspecified` one is taken as UTC. `DateValueObject` and `TimeValueObject` take the date or the time of a `DateTime`. `UuidValueObject` parses a trimmed string.
+- A string becomes a `DateTime` in the invariant culture, by the rule of its base, and never through the time zone of the server. In `DateTimeValueObject`, a value that ends in `Z` gives `Utc` with the same clock time, and any other value gives the wall-clock time as written, with `Unspecified`: an offset is dropped without a conversion (`10:00+05:00` gives `10:00`). In `DateTimeUtcValueObject`, a value with a zone gives the same instant in UTC (`10:00+05:00` gives `05:00`), and a value without a zone is taken as UTC. Npgsql, without its legacy timestamp switch, does not write a `Utc` value to a `timestamp without time zone` column: store a `DateTimeUtcValueObject` in `timestamp with time zone`.
 - A type that represents something else **hides** `Convert` with `private static new`, and its factories use the new one. To keep the base's conversion, call it by the base's name:
 
   ```csharp
@@ -73,7 +77,7 @@ Each base has a `protected static Convert` that takes the input to the base's re
 
 - A type that must keep its source's text as it came hides it with `private static new string Convert(string value) => value;`.
 - Calls inside the base still use the base's `Convert`. Hiding changes only the derived type's factories.
-- A conversion never changes a value beyond its rule: it drops no thousands separator and truncates no fraction into an integer. When the input is not of the type, it throws.
+- A conversion never changes a value beyond its rule: it drops no thousands separator and truncates no fraction into an integer. When the input is not of the type, it throws. `FloatValueObject` and `DoubleValueObject` throw `OverflowException` when a finite input is out of their range, which would otherwise give an infinity.
 
 ## No coercion, no defaults
 
@@ -86,9 +90,10 @@ Each base has a `protected static Convert` that takes the input to the base's re
 | Base | Primitive | What its validator checks |
 | --- | --- | --- |
 | `StringValueObject` | `string` | Nothing: an empty string passes. |
-| `IntValueObject`, `LongValueObject`, `FloatValueObject`, `DoubleValueObject`, `DecimalValueObject` | the number | Nothing. |
+| `IntValueObject`, `LongValueObject`, `DecimalValueObject` | the number | Nothing. |
+| `FloatValueObject`, `DoubleValueObject` | the number | Finite (not NaN or infinity). |
 | `BoolValueObject` | `bool` | Nothing. |
-| `ByteValueObject` | `byte[]` (or a Base64 string) | Nothing. |
+| `ByteValueObject` | `byte[]`: the public factories take only a `byte[]`, and a Base64 string goes through the protected `Convert` of a derived type | Nothing. |
 | `UuidValueObject` | `Guid` | Not empty. |
 | `DateTimeValueObject` | `DateTime` | Not empty, after 1900-01-01 and at most 100 years after today. |
 | `DateTimeUtcValueObject` | `DateTime`, in UTC | The same as `DateTimeValueObject`. |
@@ -97,7 +102,7 @@ Each base has a `protected static Convert` that takes the input to the base's re
 | `EmailValueObject` | `string` | Not empty, and an email address exactly as written. |
 | `Ipv4ValueObject` | `string` | Not empty, and an IPv4 address exactly as written. |
 | `JsonValueObject` | `string` | Not empty, and a JSON document. |
-| `UriValueObject` | `Uri` (or a string) | Not null. The format is the `Uri` type's own. |
+| `UriValueObject` | `Uri`: the public factories take only a `Uri`, and a string goes through the protected `Convert` of a derived type | Not null. The format is the `Uri` type's own. |
 | `PageNumberValueObject`, `PageSizeValueObject` | `int` | Above zero. |
 | `GroupByValueObject`, `OrderByValueObject` | `string` | Not empty. |
 | `OrderTypeValueObject` | `string` | `ASC` or `DESC`. |
@@ -117,7 +122,7 @@ int current = page.Within(pages);   // 3: a page after the last one becomes the 
 int offset = size.Offset(current);  // 20: the rows to skip; the first page skips none
 ```
 
-These methods accept every input and never throw. The value object validated its value when it was created.
+`Pages` and `Within` accept every input. `Offset` throws `OverflowException` when the offset does not fit in an `int`, which cannot happen when the page was first bounded with `Within`, as above. These guarantees hold for a size made with `Create`, which validated its value.
 
 ## A composite value object
 

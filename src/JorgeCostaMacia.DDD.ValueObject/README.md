@@ -32,7 +32,6 @@ A value object of your own derives from the base of its primitive and declares t
 
 - [Value objects](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/value-objects.md): the four factories, `Convert`, your own value objects, and what each base checks.
 - [Validation](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/validation.md): the validator of a value object, and every failure in one exception.
-- [samples/Shop](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/samples/Shop): an application with an `Orders` module that uses every package together.
 
 ## Requirements
 

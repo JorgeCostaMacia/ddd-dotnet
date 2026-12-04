@@ -31,7 +31,7 @@ public sealed class Ipv4ValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(Ipv4ValueObject.FromOrNull("192.168.1.1"));
+        => Assert.Equal("192.168.1.1", Ipv4ValueObject.FromOrNull("  192.168.1.1  ")!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -39,7 +39,7 @@ public sealed class Ipv4ValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(Ipv4ValueObject.CreateOrNull("192.168.1.1"));
+        => Assert.Equal("192.168.1.1", Ipv4ValueObject.CreateOrNull("  192.168.1.1  ")!.Value);
 
     // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
     [Fact]

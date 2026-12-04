@@ -1,6 +1,6 @@
 # Aggregates, entities and events
 
-`JorgeCostaMacia.DDD.Aggregate` gives `Aggregate`, the base of an aggregate root, which collects the root's domain events. `JorgeCostaMacia.DDD.DomainEvent` gives the `IDomainEvent` marker, and `JorgeCostaMacia.DDD.Entity` gives the `IEntity` marker. [samples/Shop](../samples/Shop) has the `Order` aggregate and its `OrderPlacedEvent`.
+`JorgeCostaMacia.DDD.Aggregate` gives `Aggregate`, the base of an aggregate root, which collects the root's domain events. `JorgeCostaMacia.DDD.DomainEvent` gives the `IDomainEvent` marker, and `JorgeCostaMacia.DDD.Entity` gives the `IEntity` marker. The examples on this page are an `Order` aggregate and its `OrderPlacedEvent`.
 
 ## The root
 
@@ -13,11 +13,31 @@ internal sealed class Order : Aggregate
 
     public OrderReference Reference { get; init; }
 
+    public OrderCustomerEmail CustomerEmail { get; set; }
+
     public OrderQuantity Quantity { get; set; }
 
     public OrderNote? Note { get; set; }
 
-    // ... the hydration constructor, From and Create
+    public OrderPlacedAt PlacedAt { get; init; }
+
+    public Order(
+        Guid id,
+        OrderReference reference,
+        OrderCustomerEmail customerEmail,
+        OrderQuantity quantity,
+        OrderNote? note,
+        OrderPlacedAt placedAt)
+    {
+        Id = id;
+        Reference = reference;
+        CustomerEmail = customerEmail;
+        Quantity = quantity;
+        Note = note;
+        PlacedAt = placedAt;
+    }
+
+    // ... From, Create and Validate
 }
 ```
 
@@ -27,29 +47,39 @@ internal sealed class Order : Aggregate
 public static Order From(
     Guid id,
     string reference,
+    string customerEmail,
     int quantity,
-    string? note)
+    string? note,
+    DateTime placedAt)
     => new Order(
         id,
         OrderReference.From(reference),
+        OrderCustomerEmail.From(customerEmail),
         OrderQuantity.From(quantity),
-        OrderNote.FromOrNull(note));
+        OrderNote.FromOrNull(note),
+        OrderPlacedAt.From(placedAt));
 
 public static Order Create(
     Guid id,
     string reference,
+    string customerEmail,
     int quantity,
-    string? note)
+    string? note,
+    DateTime placedAt)
 {
     Order aggregate = From(
         id,
         reference,
+        customerEmail,
         quantity,
-        note);
+        note,
+        placedAt);
     aggregate.Validate();
 
     return aggregate;
 }
+
+private void Validate() => OrderValidator.Create().ValidateAndThrow(this);
 ```
 
 - **`From` builds every part with its own `From` or `FromOrNull`.** Nothing is validated, so nothing throws yet.

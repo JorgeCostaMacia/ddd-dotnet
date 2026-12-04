@@ -10,7 +10,7 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <para>
 /// This class serves as the base for domain Value Objects based on precise numeric values (e.g., Money, Quantity,
 /// Price).
-/// It exposes the three-verb creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes the four-factory creation surface: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(decimal)"/> converts (materializes, unvalidated) and
 /// <see cref="Create(decimal)"/> fabricates validated (nothing invalid escapes it).
 /// </para>
@@ -133,8 +133,10 @@ public record DecimalValueObject : IValueObject
     public static implicit operator decimal(DecimalValueObject valueObject) => valueObject.Value;
 
     /// <summary>
-    /// Returns the string representation of the encapsulated decimal value.
+    /// Returns the string representation of the encapsulated decimal value, in the invariant culture: the same text
+    /// whatever the culture of the thread. To format the value for display, use
+    /// <c>Value.ToString(format, culture)</c>.
     /// </summary>
-    /// <returns>The internal value (<see cref="Value"/>) as a string.</returns>
-    public sealed override string ToString() => Value.ToString();
+    /// <returns>The internal value (<see cref="Value"/>) as a culture-invariant string.</returns>
+    public sealed override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }

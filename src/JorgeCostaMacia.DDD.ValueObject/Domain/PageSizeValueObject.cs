@@ -7,7 +7,7 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This class inherits from <see cref="IntValueObject"/> and redefines the three-verb creation surface
+/// This class inherits from <see cref="IntValueObject"/> and redefines the four-factory creation surface
 /// for its own type: the constructor hydrates (ORMs, deserializers), <see cref="From(int)"/> converts
 /// (materializes, unvalidated) and <see cref="Create(int)"/> fabricates validated.
 /// </para>
@@ -78,20 +78,26 @@ public record PageSizeValueObject : IntValueObject
 
     /// <summary>
     /// How many pages a row count splits into at this page size — the ceiling division, in one place so
-    /// the last, partial page cannot be lost to an integer division written from memory.
+    /// the last, partial page cannot be lost to an integer division written from memory. It accepts every count,
+    /// up to <see cref="int.MaxValue"/>, without an overflow.
     /// </summary>
     /// <param name="count">The number of rows to split. Zero or less is zero pages.</param>
     /// <returns>The number of pages the count occupies at this size.</returns>
-    public int Pages(int count) => count <= 0 ? 0 : (count + Value - 1) / Value;
+    public int Pages(int count) => count <= 0 ? 0 : ((count - 1) / Value) + 1;
 
     /// <summary>
     /// How many rows to skip to reach a page at this size — the other direction of <see cref="Pages(int)"/>,
     /// kept beside it because the two conversions between rows and pages are the two places the arithmetic
     /// goes wrong: the division that loses the last page, and the offset that misses it by one whole page.
     /// </summary>
+    /// <remarks>
+    /// The offset of a page that was first bounded with <see cref="PageNumberValueObject.Within(int)"/> against
+    /// <see cref="Pages(int)"/> is below the row count, so it always fits in an <see cref="int"/>.
+    /// </remarks>
     /// <param name="page">The 1-based page to reach. The first page, or anything below it, skips nothing.</param>
     /// <returns>The number of rows preceding that page at this size.</returns>
-    public int Offset(int page) => page <= 1 ? 0 : (page - 1) * Value;
+    /// <exception cref="OverflowException">Thrown when the offset does not fit in an <see cref="int"/>.</exception>
+    public int Offset(int page) => page <= 1 ? 0 : checked((page - 1) * Value);
 
     /// <summary>Runs this value object through its own validator, throwing when a rule fails.</summary>
     private void Validate() => PageSizeValueObjectValidator.Create().ValidateAndThrow(this);

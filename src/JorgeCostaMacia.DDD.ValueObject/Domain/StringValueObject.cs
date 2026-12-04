@@ -9,7 +9,7 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <remarks>
 /// <para>
 /// This class serves as the base for all domain Value Objects based on text strings (e.g., Email, ClientName).
-/// It exposes the three-verb creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes the four-factory creation surface: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(string)"/> converts (normalizes and materializes, unvalidated) and
 /// <see cref="Create(string)"/> fabricates validated (nothing invalid escapes it).
 /// </para>

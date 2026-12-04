@@ -41,6 +41,16 @@ public sealed class Ipv4ValueObjectValidatorTests
         Assert.Contains(result.Errors, e => e.ErrorCode == "Ipv4Validator");
     }
 
+    // The custom rule names itself and says what it expected.
+    [Fact]
+    public void Validate_WithANonCanonicalValue_ReportsTheIpv4Rule()
+    {
+        ValidationFailure failure = Assert.Single(_validator.Validate(Ipv4ValueObject.From("010.0.0.1")).Errors);
+
+        Assert.Equal("Ipv4Validator", failure.ErrorCode);
+        Assert.Equal("Value must be an IPv4", failure.ErrorMessage);
+    }
+
     [Fact]
     public void ValidateAndThrow_WithALeadingZeroOctet_ThrowsTheTypedException()
         => Assert.Throws<Ipv4ValueObjectValidationException>(

@@ -99,7 +99,7 @@ public class LongValueObjectValidationException : ValidationException
     ) : base(
         null,
         typeof(LongValueObjectValidationException).FullName ?? typeof(LongValueObjectValidationException).Name,
-        new Guid("00a6307a-a9aa-7e5a-9f7f-4c223fa2c0c8"),
+        new Guid("01a24356-b4a7-7d35-b37d-d80e588a031d"),
         null,
         null,
         null,

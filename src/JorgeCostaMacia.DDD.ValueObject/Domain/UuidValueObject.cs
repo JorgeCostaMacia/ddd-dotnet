@@ -8,7 +8,7 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <remarks>
 /// <para>
 /// This class serves as the base for domain Value Objects based on GUID/UUID logic (e.g., entity IDs, correlation IDs).
-/// It exposes the three-verb creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes the four-factory creation surface: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(Guid)"/> converts (materializes, unvalidated) and
 /// <see cref="Create(Guid)"/> fabricates validated (nothing invalid escapes it).
 /// </para>

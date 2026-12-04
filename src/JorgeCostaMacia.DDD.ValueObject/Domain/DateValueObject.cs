@@ -14,7 +14,7 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <see cref="DateTimeValueObject"/> or <see cref="DateTimeUtcValueObject"/> for a point in time.
 /// </para>
 /// <para>
-/// It exposes the three-verb creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes the four-factory creation surface: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(DateOnly)"/> converts (materializes, unvalidated) and
 /// <see cref="Create(DateOnly)"/> fabricates validated (nothing invalid escapes it).
 /// </para>

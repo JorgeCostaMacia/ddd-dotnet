@@ -15,7 +15,7 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// offset changes with daylight saving time): use <see cref="DateTimeUtcValueObject"/> for a point in time.
 /// </para>
 /// <para>
-/// It exposes the three-verb creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes the four-factory creation surface: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(TimeOnly)"/> converts (materializes, unvalidated) and
 /// <see cref="Create(TimeOnly)"/> fabricates validated (nothing invalid escapes it).
 /// </para>

@@ -8,7 +8,7 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <remarks>
 /// <para>
 /// This class serves as the base for domain Value Objects that hold a URI (e.g., notification endpoints, callback
-/// URLs, resource locators). It exposes the three-verb creation surface: the constructor hydrates (raw assignment for
+/// URLs, resource locators). It exposes the four-factory creation surface: the constructor hydrates (raw assignment for
 /// ORMs and deserializers), <see cref="From(Uri)"/> converts (materializes, unvalidated) and <see cref="Create(Uri)"/>
 /// fabricates validated (nothing invalid escapes it).
 /// </para>

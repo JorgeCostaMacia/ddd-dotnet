@@ -9,7 +9,7 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <para>
 /// This class serves as the base for domain Value Objects that handle binary data (e.g., FileContent, Image,
 /// Hash/Salt).
-/// It exposes the three-verb creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes the four-factory creation surface: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(byte[])"/> converts (materializes, unvalidated) and
 /// <see cref="Create(byte[])"/> fabricates validated (nothing invalid escapes it).
 /// </para>
@@ -18,11 +18,17 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// family carries the conversion logic from other representations (notably Base64 strings), so Value
 /// Objects deriving from this one in consuming contexts can reuse and redefine it.
 /// </para>
+/// <para>
+/// Equality is by content: two instances of the same type with the same bytes are equal and have the same hash.
+/// The value object keeps the array it receives, without a copy, so neither the code that creates it nor a reader
+/// of <see cref="Value"/> must modify that array.
+/// </para>
 /// </remarks>
 public record ByteValueObject : IValueObject
 {
     /// <summary>
-    /// The immutable array of bytes (<see cref="byte"/>[]) encapsulated by this Value Object.
+    /// The array of bytes (<see cref="byte"/>[]) encapsulated by this Value Object. It is the array the value object
+    /// received, not a copy: treat it as read-only.
     /// </summary>
     public byte[] Value { get; init; }
 
@@ -107,20 +113,42 @@ public record ByteValueObject : IValueObject
     /// <remarks>
     /// Unlike the scalar value objects, this one wraps a <see cref="byte"/>[] (a binary blob), not a single scalar.
     /// The operator is kept so the raw bytes can be used directly — e.g. binary queries/comparisons against the
-    /// database column. Two caveats follow from the array type (they already applied to the public <c>Value</c>,
-    /// the operator does not make them worse): the returned reference is the <b>underlying array</b> — treat it as
-    /// read-only, do not mutate it; and equality is by reference (records compare arrays by reference), so two
-    /// instances with the same bytes are not equal. If a fully value-semantic byte value object is ever needed,
-    /// give it structural equality (content <c>SequenceEqual</c> + a content-based hash) as its own change.
+    /// database column. The returned reference is the <b>underlying array</b>, as with the public <c>Value</c>:
+    /// treat it as read-only, do not mutate it.
     /// </remarks>
     /// <param name="valueObject">The value object to convert.</param>
     public static implicit operator byte[](ByteValueObject valueObject) => valueObject.Value;
 
     /// <summary>
-    /// Returns a string representation of the byte array, encoded using UTF8.
-    /// Note: This operation may be lossy or result in unreadable characters if the bytes do not represent valid UTF8
-    /// text.
+    /// Compares by content: two byte value objects are equal when they are of the same type and their arrays hold
+    /// the same bytes in the same order.
     /// </summary>
-    /// <returns>The internal byte array (<see cref="Value"/>) decoded as a UTF8 string.</returns>
-    public sealed override string ToString() => System.Text.Encoding.UTF8.GetString(Value);
+    /// <param name="other">The value object to compare with this one.</param>
+    /// <returns><see langword="true"/> when both are of the same type and hold the same bytes; otherwise
+    /// <see langword="false"/>.</returns>
+    public virtual bool Equals(ByteValueObject? other)
+        => ReferenceEquals(this, other)
+            || (other is not null
+                && EqualityContract == other.EqualityContract
+                && Value.AsSpan().SequenceEqual(other.Value));
+
+    /// <summary>
+    /// Returns a hash code computed from the type and the content of the array, so two equal instances have the
+    /// same hash.
+    /// </summary>
+    /// <returns>The hash code of this value object.</returns>
+    public override int GetHashCode()
+    {
+        HashCode hash = new HashCode();
+        hash.Add(EqualityContract);
+        hash.AddBytes(Value);
+
+        return hash.ToHashCode();
+    }
+
+    /// <summary>
+    /// Returns the byte array encoded as Base64: the format that the protected <see cref="Convert(string)"/> reads.
+    /// </summary>
+    /// <returns>The internal byte array (<see cref="Value"/>) as a Base64 string.</returns>
+    public sealed override string ToString() => System.Convert.ToBase64String(Value);
 }
