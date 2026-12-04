@@ -24,7 +24,7 @@ A domain error states a business problem. A timeout or a lost connection is not 
 | `AggregateHttpCode` | The HTTP status. An API can answer with it; elsewhere it is metadata. |
 | `AggregateOccurredAt` | When it occurred, in UTC. |
 
-`Message` starts with the id and the type name, `<id>/<Type> => <message>`, so a plain-text log line can be traced. A message that is null, empty or whitespace adds no ` => `. A `ValidationException` without a message, or with one of only whitespace, joins its failures, `Property: message; …`.
+`Message` starts with the id and the type name, `<id>/<Type> => <message>`, so a plain-text log line can be traced. A message that is null, empty or whitespace adds no ` => `. An `ErrorException` without a message, or with one of only whitespace, joins its errors with `; `, and a `ValidationException` joins its failures, `Property: message; …`.
 
 ## The code
 

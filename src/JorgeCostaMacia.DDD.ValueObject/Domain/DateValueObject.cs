@@ -14,12 +14,13 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <see cref="DateTimeValueObject"/> or <see cref="DateTimeUtcValueObject"/> for a point in time.
 /// </para>
 /// <para>
-/// It exposes the four-factory creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes a constructor and four factories: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(DateOnly)"/> converts (materializes, unvalidated) and
 /// <see cref="Create(DateOnly)"/> fabricates validated (nothing invalid escapes it).
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="DateOnly"/>). The protected <c>Convert</c>
+/// The factories take the type's natural primitive (<see cref="DateOnly"/>). The protected <c>Convert</c>
 /// family carries the conversion logic from other representations (a <see cref="DateTime"/>, a string), so
 /// Value Objects deriving from this one in consuming contexts can reuse and redefine it.
 /// </para>

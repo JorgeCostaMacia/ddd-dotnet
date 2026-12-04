@@ -7,12 +7,13 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This class inherits from <see cref="IntValueObject"/> and redefines the four-factory creation surface
+/// This class inherits from <see cref="IntValueObject"/> and redefines the constructor and the four factories
 /// for its own type: the constructor hydrates (ORMs, deserializers), <see cref="From(int)"/> converts
 /// (materializes, unvalidated) and <see cref="Create(int)"/> fabricates validated.
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="int"/>) and convert through the inherited
+/// The factories take the type's natural primitive (<see cref="int"/>) and convert through the inherited
 /// <c>Convert</c> family. The positivity constraint is enforced by <see cref="PageSizeValueObjectValidator"/>.
 /// </para>
 /// </remarks>
@@ -92,7 +93,7 @@ public record PageSizeValueObject : IntValueObject
     /// </summary>
     /// <remarks>
     /// The offset of a page that was first bounded with <see cref="PageNumberValueObject.Within(int)"/> against
-    /// <see cref="Pages(int)"/> is below the row count, so it always fits in an <see cref="int"/>.
+    /// <see cref="Pages(int)"/> does not exceed the row count, so it always fits in an <see cref="int"/>.
     /// </remarks>
     /// <param name="page">The 1-based page to reach. The first page, or anything below it, skips nothing.</param>
     /// <returns>The number of rows preceding that page at this size.</returns>

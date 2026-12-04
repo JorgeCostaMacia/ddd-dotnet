@@ -7,13 +7,14 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This class inherits from <see cref="StringValueObject"/> and redefines the four-factory creation surface
+/// This class inherits from <see cref="StringValueObject"/> and redefines the constructor and the four factories
 /// for its own type: the constructor hydrates (ORMs, deserializers), <see cref="From(string)"/> converts
 /// (normalizes through <see cref="Convert(string)"/>: trims and upper-cases, unvalidated) and
 /// <see cref="Create(string)"/> fabricates validated.
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="string"/>). The protected <c>Convert</c>
+/// The factories take the type's natural primitive (<see cref="string"/>). The protected <c>Convert</c>
 /// family remains available for Value Objects deriving from this one in consuming contexts. The allowed
 /// values are enforced by <see cref="OrderTypeValueObjectValidator"/>.
 /// </para>

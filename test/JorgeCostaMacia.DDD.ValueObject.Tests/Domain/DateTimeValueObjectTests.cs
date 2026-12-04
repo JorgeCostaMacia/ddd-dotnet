@@ -180,6 +180,27 @@ public sealed class DateTimeValueObjectTests
         Assert.Equal(new DateTime(2026, 3, 15, 23, 30, 0), TestDateTime.Convert("2026-03-15", "23:30-03:00"));
     }
 
+    // Near the end of the range the result must not depend on the zone of the server: a conversion through local
+    // time would overflow on a host east of UTC.
+    [Fact]
+    public void Convert_FromTheLastHourOfTheRange_KeepsTheWallClock()
+    {
+        DateTime result = TestDateTime.Convert("9999-12-31T23:30:00+00:00");
+
+        Assert.Equal(new DateTime(9999, 12, 31, 23, 30, 0), result);
+        Assert.Equal(DateTimeKind.Unspecified, result.Kind);
+    }
+
+    // Only Z gives Utc: GMT is a zone like any offset, so it is dropped.
+    [Fact]
+    public void Convert_FromAStringInGmt_KeepsTheWallClockAsUnspecified()
+    {
+        DateTime result = TestDateTime.Convert("Sun, 15 Mar 2026 10:00:00 GMT");
+
+        Assert.Equal(new DateTime(2026, 3, 15, 10, 0, 0), result);
+        Assert.Equal(DateTimeKind.Unspecified, result.Kind);
+    }
+
     public sealed record TestDateTime : DateTimeValueObject
     {
         public TestDateTime(DateTime value) : base(value) { }

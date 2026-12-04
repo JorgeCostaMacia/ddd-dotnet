@@ -16,9 +16,10 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// protected <see cref="Convert(DateTime, TimeZoneInfo)"/> helper, which handles daylight-saving gaps.
 /// </para>
 /// <para>
-/// It exposes the four-factory creation surface: the constructor hydrates (stores the value <b>as-is</b>, e.g.
+/// It exposes a constructor and four factories: the constructor hydrates (stores the value <b>as-is</b>, e.g.
 /// ORM materialization), <see cref="From(DateTime)"/> converts (brings it to UTC, unvalidated) and
 /// <see cref="Create(DateTime)"/> fabricates validated.
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// </remarks>
 public record DateTimeUtcValueObject : DateTimeValueObject
@@ -122,12 +123,24 @@ public record DateTimeUtcValueObject : DateTimeValueObject
     protected static new DateTime Convert(string value) => Convert(Parse(value));
 
     /// <summary>
-    /// Parses separate date and time strings, each on its own with the rule of <see cref="Convert(string)"/>, and
-    /// combines the date of the first with the UTC time of day of the second. A time with an offset is brought to
-    /// UTC alone, so it can cross midnight while the date stays as written.
+    /// Parses separate date and time strings, trimming whitespace first, in the invariant culture, and combines the
+    /// date as written with the clock time of the second into one moment in the zone of the time, then gives that
+    /// moment in UTC: <c>2026-06-01</c> and <c>02:00+05:00</c> give <c>2026-05-31T21:00Z</c>. A time without a zone
+    /// is taken as UTC. The time zone of the server never takes part.
     /// </summary>
     protected static new DateTime Convert(string valueDate, string valueTime)
-        => Convert(Parse(valueDate), Parse(valueTime));
+    {
+        DateOnly date = DateOnly.FromDateTime(
+            DateTimeOffset.Parse(valueDate.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal)
+                .DateTime);
+        DateTimeOffset time = DateTimeOffset.Parse(
+            valueTime.Trim(),
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal);
+
+        return Convert(
+            new DateTimeOffset(date.ToDateTime(TimeOnly.FromTimeSpan(time.TimeOfDay)), time.Offset).UtcDateTime);
+    }
 
     /// <summary>
     /// Treats <paramref name="value"/> as a local time in <paramref name="fromTimeZone"/> and converts it to UTC.

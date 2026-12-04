@@ -8,9 +8,10 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <remarks>
 /// <para>
 /// This class serves as the base for domain Value Objects that hold a URI (e.g., notification endpoints, callback
-/// URLs, resource locators). It exposes the four-factory creation surface: the constructor hydrates (raw assignment for
+/// URLs, resource locators). It exposes a constructor and four factories: the constructor hydrates (raw assignment for
 /// ORMs and deserializers), <see cref="From(Uri)"/> converts (materializes, unvalidated) and <see cref="Create(Uri)"/>
 /// fabricates validated (nothing invalid escapes it).
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
 /// The base rule is deliberately general — the URI must be present, relative or absolute, whatever its scheme. A
@@ -19,7 +20,7 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// the same way a module's string Value Object adds its format to <see cref="StringValueObject"/>.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="Uri"/>). The protected <c>Convert</c> family carries
+/// The factories take the type's natural primitive (<see cref="Uri"/>). The protected <c>Convert</c> family carries
 /// the conversion from text, so Value Objects deriving from this one in consuming contexts can reuse and redefine it.
 /// The text the URI was built from is kept: <see cref="ToString"/> returns <see cref="Uri.OriginalString"/>, not the
 /// normalized form, so a value reads back as it arrived.

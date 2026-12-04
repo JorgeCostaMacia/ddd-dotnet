@@ -10,12 +10,13 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <para>
 /// This class serves as the base for domain Value Objects based on precise numeric values (e.g., Money, Quantity,
 /// Price).
-/// It exposes the four-factory creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes a constructor and four factories: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(decimal)"/> converts (materializes, unvalidated) and
 /// <see cref="Create(decimal)"/> fabricates validated (nothing invalid escapes it).
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="decimal"/>). The protected <c>Convert</c>
+/// The factories take the type's natural primitive (<see cref="decimal"/>). The protected <c>Convert</c>
 /// family carries the conversion logic from other primitive types, so Value Objects deriving from this one
 /// in consuming contexts can reuse and redefine it.
 /// </para>

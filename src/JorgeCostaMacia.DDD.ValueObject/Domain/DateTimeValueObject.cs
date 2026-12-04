@@ -13,12 +13,13 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// Use <see cref="DateTimeUtcValueObject"/> when you need a UTC guarantee.
 /// </para>
 /// <para>
-/// It exposes the four-factory creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes a constructor and four factories: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(DateTime)"/> converts (materializes, unvalidated) and
 /// <see cref="Create(DateTime)"/> fabricates validated (nothing invalid escapes it).
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="DateTime"/>). The protected <c>Convert</c>
+/// The factories take the type's natural primitive (<see cref="DateTime"/>). The protected <c>Convert</c>
 /// family carries the conversion logic from other representations (strings, date/time parts), so
 /// Value Objects deriving from this one in consuming contexts can reuse and redefine it.
 /// </para>
@@ -114,10 +115,10 @@ public record DateTimeValueObject : IValueObject
 
     /// <summary>
     /// Parses a string into a <see cref="DateTime"/>, trimming whitespace first, in the invariant culture. A value
-    /// that ends in <c>Z</c> gives <see cref="DateTimeKind.Utc"/> with the same clock time. A value with an offset
-    /// gives the wall-clock time as written, with <see cref="DateTimeKind.Unspecified"/>: the offset is dropped, not
-    /// applied. A value without a zone gives the time as written, with <see cref="DateTimeKind.Unspecified"/>. The
-    /// time zone of the server never takes part.
+    /// that ends in <c>Z</c> gives <see cref="DateTimeKind.Utc"/> with the same clock time. A value with an offset or
+    /// with <c>GMT</c> gives the wall-clock time as written, with <see cref="DateTimeKind.Unspecified"/>: the zone is
+    /// dropped, not applied. A value without a zone gives the time as written, with
+    /// <see cref="DateTimeKind.Unspecified"/>. The time zone of the server never takes part.
     /// </summary>
     protected static DateTime Convert(string value) => Convert(Parse(value));
 
@@ -130,18 +131,21 @@ public record DateTimeValueObject : IValueObject
         => Convert(Parse(valueDate), Parse(valueTime));
 
     /// <summary>
-    /// Parses a trimmed string in the invariant culture: <c>Z</c> gives <see cref="DateTimeKind.Utc"/>, an offset
-    /// gives the wall-clock time as written with <see cref="DateTimeKind.Unspecified"/>, and no zone gives
+    /// Parses a trimmed string in the invariant culture through <see cref="DateTimeOffset"/>, which keeps the
+    /// wall-clock time as written and never converts it to local time: a value that ends in <c>Z</c> gives
+    /// <see cref="DateTimeKind.Utc"/>, and any other value, with an offset, with <c>GMT</c> or without a zone, gives
     /// <see cref="DateTimeKind.Unspecified"/>.
     /// </summary>
     private static DateTime Parse(string value)
     {
         string text = value.Trim();
-        DateTime parsed = DateTime.Parse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+        DateTime wallClock = DateTimeOffset
+            .Parse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal)
+            .DateTime;
 
-        return parsed.Kind == DateTimeKind.Local
-            ? DateTimeOffset.Parse(text, CultureInfo.InvariantCulture).DateTime
-            : parsed;
+        return text.EndsWith('Z') || text.EndsWith('z')
+            ? DateTime.SpecifyKind(wallClock, DateTimeKind.Utc)
+            : wallClock;
     }
 
     /// <summary>Implicitly converts the value object to its underlying <see cref="DateTime"/> value.</summary>

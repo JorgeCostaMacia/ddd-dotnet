@@ -62,7 +62,7 @@ The type reaches its validator through one `private void Validate()`. How to wri
 Each base has a `protected static Convert` that takes the input to the base's representation. Every factory goes through it, and nothing else changes a value.
 
 - `StringValueObject` trims. `GroupByValueObject`, `OrderByValueObject` and `OrderTypeValueObject` also convert to upper case: `OrderByValueObject.From("createdAt")` gives `CREATEDAT`. `DateTimeUtcValueObject` gives an instant in UTC: a `Local` value is converted, and an `Unspecified` one is taken as UTC. `DateValueObject` and `TimeValueObject` take the date or the time of a `DateTime`. `UuidValueObject` parses a trimmed string.
-- A string becomes a `DateTime` in the invariant culture, by the rule of its base, and never through the time zone of the server. In `DateTimeValueObject`, a value that ends in `Z` gives `Utc` with the same clock time, and any other value gives the wall-clock time as written, with `Unspecified`: an offset is dropped without a conversion (`10:00+05:00` gives `10:00`). In `DateTimeUtcValueObject`, a value with a zone gives the same instant in UTC (`10:00+05:00` gives `05:00`), and a value without a zone is taken as UTC. Npgsql, without its legacy timestamp switch, does not write a `Utc` value to a `timestamp without time zone` column: store a `DateTimeUtcValueObject` in `timestamp with time zone`.
+- A string becomes a `DateTime` in the invariant culture, by the rule of its base, and never through the time zone of the server. In `DateTimeValueObject`, a value that ends in `Z` gives `Utc` with the same clock time, and any other value, `GMT` included, gives the wall-clock time as written, with `Unspecified`: an offset is dropped without a conversion (`10:00+05:00` gives `10:00`). In `DateTimeUtcValueObject`, a value with a zone gives the same instant in UTC (`10:00+05:00` gives `05:00`), and a value without a zone is taken as UTC. Npgsql, without its legacy timestamp switch, does not write a `Utc` value to a `timestamp without time zone` column: store a `DateTimeUtcValueObject` in `timestamp with time zone`.
 - A type that represents something else **hides** `Convert` with `private static new`, and its factories use the new one. To keep the base's conversion, call it by the base's name:
 
   ```csharp
@@ -77,7 +77,7 @@ Each base has a `protected static Convert` that takes the input to the base's re
 
 - A type that must keep its source's text as it came hides it with `private static new string Convert(string value) => value;`.
 - Calls inside the base still use the base's `Convert`. Hiding changes only the derived type's factories.
-- A conversion never changes a value beyond its rule: it drops no thousands separator and truncates no fraction into an integer. When the input is not of the type, it throws. `FloatValueObject` and `DoubleValueObject` throw `OverflowException` when a finite input is out of their range, which would otherwise give an infinity.
+- A conversion never changes a value beyond its rule: it drops no thousands separator and truncates no fraction into an integer. When the input is not of the type, it throws. `FloatValueObject` and `DoubleValueObject` throw `OverflowException` when a finite input is out of their range, which would otherwise give an infinity, and when a text is infinite (`Infinity`).
 
 ## No coercion, no defaults
 

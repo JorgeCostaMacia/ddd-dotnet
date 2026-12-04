@@ -7,12 +7,13 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This class inherits from <see cref="StringValueObject"/> and redefines the four-factory creation surface
+/// This class inherits from <see cref="StringValueObject"/> and redefines the constructor and the four factories
 /// for its own type: the constructor hydrates (ORMs, deserializers), <see cref="From(string)"/> converts
 /// (normalizes by trimming, unvalidated) and <see cref="Create(string)"/> fabricates validated.
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="string"/>) and normalize through the
+/// The factories take the type's natural primitive (<see cref="string"/>) and normalize through the
 /// inherited <c>Convert</c> family. The validation of the JSON structure itself is handled by
 /// <see cref="JsonValueObjectValidator"/>.
 /// </para>

@@ -49,6 +49,8 @@ public sealed class DoubleValueObjectTests
     [Theory]
     [InlineData("1e309")]
     [InlineData("-1e309")]
+    [InlineData("Infinity")]
+    [InlineData("-Infinity")]
     public void Convert_FromAnOutOfRangeString_Throws(string value)
         => Assert.Throws<OverflowException>(() => TestDouble.Convert(value));
 

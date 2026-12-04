@@ -68,6 +68,15 @@ public sealed class ByteValueObjectTests
         Assert.True(first != second);
     }
 
+    // A hydrated null array is not the same value as an empty one.
+    [Fact]
+    public void Equals_WithANullArray_EqualsOnlyANullArray()
+    {
+        Assert.NotEqual(new ByteValueObject(null!), ByteValueObject.From(Array.Empty<byte>()));
+        Assert.NotEqual(ByteValueObject.From(Array.Empty<byte>()), new ByteValueObject(null!));
+        Assert.Equal(new ByteValueObject(null!), new ByteValueObject(null!));
+    }
+
     // The type is part of equality, as in any record: a derived value object is never equal to its base.
     [Fact]
     public void Equals_WithTheSameContentInADerivedType_IsNotEqual()

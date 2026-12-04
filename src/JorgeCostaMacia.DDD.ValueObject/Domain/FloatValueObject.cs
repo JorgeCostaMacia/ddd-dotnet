@@ -11,12 +11,13 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <para>
 /// This class serves as the base for domain Value Objects based on numeric values that require floating-point
 /// arithmetic (e.g., coordinates, physical measurements).
-/// It exposes the four-factory creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes a constructor and four factories: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(float)"/> converts (materializes, unvalidated) and
 /// <see cref="Create(float)"/> fabricates validated (nothing invalid escapes it).
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="float"/>). The protected <c>Convert</c>
+/// The factories take the type's natural primitive (<see cref="float"/>). The protected <c>Convert</c>
 /// family carries the conversion logic from other primitive types, so Value Objects deriving from this one
 /// in consuming contexts can reuse and redefine it.
 /// </para>
@@ -100,7 +101,7 @@ public record FloatValueObject : IValueObject
     /// <summary>
     /// Parses a string into a float value, trimming whitespace first. A comma is rejected rather than read as a
     /// thousands separator: .NET would drop it wherever it sits, so <c>"12,50"</c> would come out as 1250.
-    /// Throws <see cref="OverflowException"/> when the result is an infinity: a number out of the
+    /// Throws <see cref="OverflowException"/> when the result is an infinity: an infinite text, or a number out of the
     /// <see cref="float"/> range would otherwise come out as one.
     /// </summary>
     protected static float Convert(string value)

@@ -49,6 +49,8 @@ public sealed class FloatValueObjectTests
     [Theory]
     [InlineData("1e39")]
     [InlineData("-1e39")]
+    [InlineData("Infinity")]
+    [InlineData("-Infinity")]
     public void Convert_FromAnOutOfRangeString_Throws(string value)
         => Assert.Throws<OverflowException>(() => TestFloat.Convert(value));
 

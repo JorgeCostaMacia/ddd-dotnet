@@ -9,12 +9,13 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <para>
 /// This class serves as the base for domain Value Objects that handle binary data (e.g., FileContent, Image,
 /// Hash/Salt).
-/// It exposes the four-factory creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes a constructor and four factories: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(byte[])"/> converts (materializes, unvalidated) and
 /// <see cref="Create(byte[])"/> fabricates validated (nothing invalid escapes it).
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="byte"/>[]). The protected <c>Convert</c>
+/// The factories take the type's natural primitive (<see cref="byte"/>[]). The protected <c>Convert</c>
 /// family carries the conversion logic from other representations (notably Base64 strings), so Value
 /// Objects deriving from this one in consuming contexts can reuse and redefine it.
 /// </para>
@@ -130,7 +131,9 @@ public record ByteValueObject : IValueObject
         => ReferenceEquals(this, other)
             || (other is not null
                 && EqualityContract == other.EqualityContract
-                && Value.AsSpan().SequenceEqual(other.Value));
+                && (Value is null || other.Value is null
+                    ? ReferenceEquals(Value, other.Value)
+                    : Value.AsSpan().SequenceEqual(other.Value)));
 
     /// <summary>
     /// Returns a hash code computed from the type and the content of the array, so two equal instances have the

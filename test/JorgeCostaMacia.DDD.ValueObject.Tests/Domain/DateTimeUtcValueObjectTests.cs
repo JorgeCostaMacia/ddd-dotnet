@@ -1,3 +1,4 @@
+using System.Globalization;
 using JorgeCostaMacia.DDD.ValueObject.Domain;
 
 namespace JorgeCostaMacia.DDD.ValueObject.Tests.Domain;
@@ -124,6 +125,24 @@ public sealed class DateTimeUtcValueObjectTests
         DateTime result = TestUtc.Convert("2026-03-15", "10:00:00+05:00");
 
         Assert.Equal(new DateTime(2026, 3, 15, 5, 0, 0), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    // The date and the time are one moment in the zone of the time, so the UTC instant can fall on another day.
+    [Theory]
+    [InlineData("2026-03-15", "02:00:00+05:00", "2026-03-14T21:00:00")]
+    [InlineData("2026-03-15", "22:00:00-03:00", "2026-03-16T01:00:00")]
+    [InlineData("2026-03-15", "10:00:00Z", "2026-03-15T10:00:00")]
+    [InlineData("2026-03-15", "10:00:00", "2026-03-15T10:00:00")]
+    public void Convert_FromDateAndTimeStrings_CrossesMidnightWithTheOffset(
+        string date,
+        string time,
+        string expected
+    )
+    {
+        DateTime result = TestUtc.Convert(date, time);
+
+        Assert.Equal(DateTime.Parse(expected, CultureInfo.InvariantCulture), result);
         Assert.Equal(DateTimeKind.Utc, result.Kind);
     }
 
