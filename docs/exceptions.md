@@ -22,11 +22,13 @@ A domain error states a business problem. A timeout or a lost connection is not 
 | `AggregateType` | The full name of the exception type. |
 | `AggregateCode` | The fixed code of the exception type. |
 | `AggregateHttpCode` | The HTTP status. An API can answer with it; elsewhere it is metadata. |
-| `AggregateOccurredAt` | When it occurred, in UTC. |
+| `AggregateOccurredAt` | When it occurred: `DateTime.UtcNow` by default, or the value given, kept as given (not converted to UTC). |
 
-The constructor with optional metadata writes `Message` as `<id>/<Type> => <message>`, so a plain-text log line can be traced. It trims the message, and a message that is null, empty or whitespace adds no ` => `. `<Type>` is the short name of the type, as `Type.Name` gives it: the namespace, the declaring type of a nested type and the generic arguments are dropped. An empty or whitespace `aggregateType` takes the default type of the base, as a null one does. An `ErrorException` without a message, or with one of only whitespace, joins its errors with `; `, and a `ValidationException` joins its failures, `Property: message; …`. These two read the sequence of errors or failures once: a null sequence throws `ArgumentNullException`, and a null element throws `ArgumentException`, as `Aggregate.AddEvents` does.
+The constructor with optional metadata writes `Message` as `<id>/<Type> => <message>`, so a plain-text log line can be traced. It trims the message, and a message that is null, empty or whitespace adds no ` => `. `<Type>` is the short name of the type, as `Type.Name` gives it: the namespace, the declaring type of a nested type and the generic arguments are dropped. An empty or whitespace `aggregateType` takes the default type of the base, as a null one does. An `ErrorException` without a message, or with one of only whitespace, joins the errors that have text with `; `, and a `ValidationException` joins its failures, `Property: message; …`. These two read the sequence of errors or failures once: a null sequence throws `ArgumentNullException`, and a null element throws `ArgumentException`, as `Aggregate.AddEvents` does.
 
-The full constructor, with explicit metadata, keeps the message as it is given: it adds no id and no type, and it does not trim. A transport uses it to rebuild an exception with the `Message` that it received.
+The full constructor, with explicit metadata, keeps the message as it is given: it adds no id and no type, and it does not trim. A transport uses it to rebuild an exception with the `Message` that it received. It keeps the list of errors or failures as given too, except that a null list becomes an empty one, so a transport never fails to rebuild the exception.
+
+`Errors` and `Validations` are never null. An empty list means that the exception carries no detail, not that nothing failed: the exception itself is the error. Read `Count` to know whether there is detail.
 
 ## The code
 

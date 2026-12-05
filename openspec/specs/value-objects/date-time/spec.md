@@ -68,7 +68,7 @@ The protected string conversion of `DateTimeUtcValueObject` SHALL read a value w
 
 ### Requirement: A wall-clock time in a time zone gives its instant in UTC
 
-The protected conversion `Convert(DateTime, TimeZoneInfo)` of `DateTimeUtcValueObject` SHALL read the value as a wall-clock time in the zone, whatever its kind, and give the same instant with kind Utc. A time in the gap of a daylight-saving change SHALL move forward by the daylight delta of the zone, and an ambiguous time SHALL be taken as standard time.
+The protected conversion `Convert(DateTime, TimeZoneInfo)` of `DateTimeUtcValueObject` SHALL read the value as a wall-clock time in the zone, whatever its kind, and give the same instant with kind Utc. A time in a gap of the zone SHALL move forward by the length of the gap, read with the offset in force before it, on every platform, and an ambiguous time SHALL be taken as standard time.
 
 #### Scenario: A zone without daylight saving
 
@@ -77,6 +77,10 @@ The protected conversion `Convert(DateTime, TimeZoneInfo)` of `DateTimeUtcValueO
 #### Scenario: A time in the daylight-saving gap
 
 - GIVEN the time 2026-03-29 02:30:00, which does not exist in `Europe/Madrid`, WHEN a derived `DateTimeUtcValueObject` converts it from that zone, THEN it does not throw, and the result is 2026-03-29 01:30:00 with kind Utc
+
+#### Scenario: A gap that comes from a change of the base offset
+
+- GIVEN the zone `America/Indiana/Winamac` on Linux, whose adjustment rules meet on 2007-03-11 and whose earlier rule has no daylight delta, and the time 2007-03-11 02:30:00, which does not exist in it, WHEN a derived `DateTimeUtcValueObject` converts it from that zone, THEN it does not throw, and the result is 2007-03-11 08:30:00 with kind Utc, read with the offset UTC-6 in force before the gap
 
 #### Scenario: An ambiguous time
 
