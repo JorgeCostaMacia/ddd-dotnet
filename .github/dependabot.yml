@@ -26,6 +26,11 @@ updates:
     commit-message:
       prefix: fix
       include: scope
+    # A new major of FluentValidation changes the base type of every validator that consumers write, so it comes by
+    # hand, as a breaking change, not as a `fix(deps)` patch.
+    ignore:
+      - dependency-name: "FluentValidation"
+        update-types: ["version-update:semver-major"]
     groups:
       packages:
         patterns: ["*"]

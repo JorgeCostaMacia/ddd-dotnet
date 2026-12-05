@@ -15,15 +15,16 @@
 		<PackageIcon>icon-128.png</PackageIcon>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
 	</PropertyGroup>
 
-	<!-- Package hygiene: SourceLink (bundled with the .NET SDK), symbols and deterministic builds -->
+	<!-- Package hygiene: SourceLink (bundled with the .NET SDK) and symbols. Builds are deterministic by default in the SDK;
+	     ContinuousIntegrationBuild normalizes the paths on CI -->
 	<PropertyGroup>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<EmbedUntrackedSources>true</EmbedUntrackedSources>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
-		<Deterministic>true</Deterministic>
 		<ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
 	</PropertyGroup>
 
