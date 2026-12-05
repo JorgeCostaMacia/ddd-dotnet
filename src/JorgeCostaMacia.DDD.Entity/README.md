@@ -26,7 +26,7 @@ internal sealed class Customer : IEntity
 }
 ```
 
-Two entities with the same identity are the same entity, whatever their other values. A value object, instead, is equal to another one by its value.
+Two entities with the same identity are the same entity, whatever their other values. `IEntity` has no members and no equality: the type that implements it compares by its identity itself. A value object, instead, is equal to another one by its value.
 
 ## Documentation
 

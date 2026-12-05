@@ -37,3 +37,15 @@ Makes the paging arithmetic of a page size exact over the whole int range, so a 
 #### Scenario: The largest page bounded by the largest count
 
 - GIVEN a page size of 10 and the page number 2147483647, WHEN the page is bounded with `Within` against the pages of 2147483647 rows and its offset is computed, THEN the offset is 2147483640
+
+### Requirement: A bounded page is always a valid page number
+
+`PageNumberValueObject.Within(pages)` SHALL give the page number when it is not after the last page, the last page when it is after it, and at least 1 in every case: with no pages, it gives the first page.
+
+#### Scenario: A page after the last one
+
+- GIVEN the page number 9, WHEN it is bounded with `Within` against 3 pages, THEN the result is 3
+
+#### Scenario: No pages
+
+- GIVEN the page number 9, WHEN it is bounded with `Within` against 0 pages, THEN the result is 1, and its offset with a page size of 10 is 0

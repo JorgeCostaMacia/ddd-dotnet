@@ -24,7 +24,9 @@ A domain error states a business problem. A timeout or a lost connection is not 
 | `AggregateHttpCode` | The HTTP status. An API can answer with it; elsewhere it is metadata. |
 | `AggregateOccurredAt` | When it occurred, in UTC. |
 
-`Message` starts with the id and the type name, `<id>/<Type> => <message>`, so a plain-text log line can be traced. A message that is null, empty or whitespace adds no ` => `. An `ErrorException` without a message, or with one of only whitespace, joins its errors with `; `, and a `ValidationException` joins its failures, `Property: message; …`.
+The constructor with optional metadata writes `Message` as `<id>/<Type> => <message>`, so a plain-text log line can be traced. It trims the message, and a message that is null, empty or whitespace adds no ` => `. `<Type>` is the short name of the type, as `Type.Name` gives it: the namespace, the declaring type of a nested type and the generic arguments are dropped. An empty or whitespace `aggregateType` takes the default type of the base, as a null one does. An `ErrorException` without a message, or with one of only whitespace, joins its errors with `; `, and a `ValidationException` joins its failures, `Property: message; …`. These two read the sequence of errors or failures once: a null sequence throws `ArgumentNullException`, and a null element throws `ArgumentException`, as `Aggregate.AddEvents` does.
+
+The full constructor, with explicit metadata, keeps the message as it is given: it adds no id and no type, and it does not trim. A transport uses it to rebuild an exception with the `Message` that it received.
 
 ## The code
 
@@ -35,7 +37,9 @@ Each exception type has its own **fixed code, a UUIDv7**, written as a literal i
 
 ## The constructors
 
-A concrete exception has two constructors: the full tuple, which a transport uses to rebuild the exception, and the convenience constructor that the code that throws uses. Every null in the convenience call takes its default: a new id, the default type and code of the base, its HTTP status, and the time now.
+A concrete exception of your own needs two constructors: the full tuple, which a transport uses to rebuild the exception, and the convenience constructor that the code that throws uses. Every null in the convenience call takes its default: a new id, the default type and code of the base, its HTTP status, and the time now. The validation exceptions of the library (`IntValueObjectValidationException`, …) are not sealed, so they also keep a third, public constructor: the one with optional metadata, which the convenience constructor of a derived exception calls.
+
+The defaults come from the public classes `DomainExceptionDefaults`, `ErrorExceptionDefaults`, `ExistExceptionDefaults`, `NotFoundExceptionDefaults` and `ValidationExceptionDefaults`. Each one has `AGGREGATE_TYPE`, `AGGREGATE_CODE` and `AGGREGATE_HTTP_CODE`.
 
 ```csharp
 internal sealed class OrderNotFoundException : NotFoundException
@@ -75,4 +79,6 @@ internal sealed class OrderNotFoundException : NotFoundException
 }
 ```
 
-A validation exception has the same two constructors, with the failure list as their last parameter. Its convenience constructor takes the list first: `new OrderValidationException(result.Errors)`.
+A validation exception has the same two constructors. The full constructor takes the failure list as its last parameter, after the inner exception. The convenience constructor takes the list first and the inner exception last: `new OrderValidationException(result.Errors)`.
+
+An error exception has the same two constructors. The constructors of `ErrorException` take the list of errors, `errors`, as their last parameter, after the inner exception.

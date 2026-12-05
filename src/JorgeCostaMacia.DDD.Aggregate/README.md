@@ -24,13 +24,30 @@ using JorgeCostaMacia.DDD.DomainEvent.Domain;
 internal sealed class Order : Aggregate
 {
     public Guid Id { get; init; }
+
+    public OrderReference Reference { get; init; }
+
+    public OrderPlacedAt PlacedAt { get; init; }
+
+    // ... the constructor, From, Create and Validate
 }
 
-order.AddEvent(new OrderPlacedEvent(order.Id));
+internal sealed class PlaceOrder
+{
+    public void Handle(Order order)
+    {
+        order.AddEvent(new OrderPlacedEvent(
+            order.Id,
+            order.Reference,
+            order.PlacedAt));
 
-// after a successful save: the pending events, once
-IEnumerable<IDomainEvent> events = order.PullEvents();
+        // ... save the order, then: the pending events, once
+        IEnumerable<IDomainEvent> events = order.PullEvents();
+    }
+}
 ```
+
+`Order`, its value objects and `OrderPlacedEvent` are the example of [Aggregates, entities and events](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/aggregates.md).
 
 ## Documentation
 

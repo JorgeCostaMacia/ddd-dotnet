@@ -25,6 +25,8 @@ throw new OrderNotFoundException(orderId);
 // AggregateCode: the fixed code of OrderNotFoundException; AggregateHttpCode: 404
 ```
 
+`OrderNotFoundException` is the concrete exception of [Exceptions](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/exceptions.md): it derives from `NotFoundException`.
+
 The types are abstract: a bounded context derives one concrete exception for each error it can raise, with a fixed UUIDv7 code of its own.
 
 | Type | For | Default HTTP status |

@@ -31,7 +31,7 @@ internal sealed class OrderQuantityValidator : AbstractValidator<OrderQuantity>
 - **`RaiseValidationException` is not optional.** Without the override, FluentValidation throws its own `ValidationException`, which is not the `JorgeCostaMacia.DDD.Exception` one. Code that catches or filters the domain exceptions then misses it.
 - **Bounds are literals in the rule**, never a public constant.
 - **No `Cascade(CascadeMode.Stop)`.** Every rule runs, so one value can report two failures. Other validators include this one, so it must not decide where their chain stops.
-- **A new validator for each validation.** FluentValidation caches its compiled expressions, so to build a validator costs little. Never cache a validator with a bound on "now": the bound is read when the constructor runs, and a cached validator keeps the time it was built.
+- **A new validator for each validation.** FluentValidation caches its compiled expressions, so a validator with rules costs about a microsecond and a few KB of memory for each call. That does not matter next to a request or a database call. Never cache a validator with a bound on "now": the bound is read when the constructor runs, and a cached validator keeps the time it was built.
 
 ## The validator of an aggregate
 
@@ -125,4 +125,6 @@ The packages register nothing themselves, and they do not depend on the DI abstr
 
 ## The validation exception
 
-`<X>ValidationException` derives the exception of its base type (`IntValueObjectValidationException` for an `IntValueObject`), or `ValidationException` for an aggregate. It carries the failure list as `Validations` and a fixed code of its own. [exceptions.md](exceptions.md) has the constructors and the code.
+`<X>ValidationException` derives the exception of its base type (`IntValueObjectValidationException` for a type that derives from `IntValueObject`), or `ValidationException` for an aggregate. It carries the failure list as `Validations` and a fixed code of its own. [exceptions.md](exceptions.md) has the constructors and the code.
+
+FluentValidation also has a `ValidationException`. A file with both `using FluentValidation;` and `using JorgeCostaMacia.DDD.Exception.Domain;` that names `ValidationException` does not compile (`CS0104`, an ambiguous reference): write the full name, or keep the exception in a file of its own.

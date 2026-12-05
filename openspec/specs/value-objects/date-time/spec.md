@@ -56,15 +56,35 @@ The protected string conversion of `DateTimeUtcValueObject` SHALL read a value w
 
 ### Requirement: A UTC date-time string without a zone is taken as UTC
 
-The protected string conversion of `DateTimeUtcValueObject` SHALL read a value without a zone as a UTC time, with the clock time as written.
+The protected string conversion of `DateTimeUtcValueObject` SHALL read a value without a zone as a UTC time, with the clock time as written. A time without a date and without a zone SHALL take the current UTC date, never the date of the server.
 
 #### Scenario: A value without a zone
 
 - GIVEN the text `2026-03-15T10:00:00`, WHEN a derived `DateTimeUtcValueObject` converts it, THEN the result is 2026-03-15 10:00:00 with kind Utc
 
+#### Scenario: A time without a date
+
+- GIVEN the text `10:00:00`, WHEN a derived `DateTimeUtcValueObject` converts it on a server in any time zone, THEN the result is the current UTC date at 10:00:00 with kind Utc
+
+### Requirement: A wall-clock time in a time zone gives its instant in UTC
+
+The protected conversion `Convert(DateTime, TimeZoneInfo)` of `DateTimeUtcValueObject` SHALL read the value as a wall-clock time in the zone, whatever its kind, and give the same instant with kind Utc. A time in the gap of a daylight-saving change SHALL move forward by the daylight delta of the zone, and an ambiguous time SHALL be taken as standard time.
+
+#### Scenario: A zone without daylight saving
+
+- GIVEN the time 2026-06-29 12:00:00 and a fixed zone of UTC+2, WHEN a derived `DateTimeUtcValueObject` converts it from that zone, THEN the result is 2026-06-29 10:00:00 with kind Utc
+
+#### Scenario: A time in the daylight-saving gap
+
+- GIVEN the time 2026-03-29 02:30:00, which does not exist in `Europe/Madrid`, WHEN a derived `DateTimeUtcValueObject` converts it from that zone, THEN it does not throw, and the result is 2026-03-29 01:30:00 with kind Utc
+
+#### Scenario: An ambiguous time
+
+- GIVEN the time 2026-10-25 02:30:00, which occurs two times in `Europe/Madrid`, WHEN a derived `DateTimeUtcValueObject` converts it from that zone, THEN it is taken as standard time, and the result is 2026-10-25 01:30:00 with kind Utc
+
 ### Requirement: Every UTC conversion gives a UTC value
 
-Every protected conversion of `DateTimeUtcValueObject` SHALL give a value of kind Utc: from a `DateTime`, from a date and a time, from a `DateOnly` and a `TimeOnly`, from a string and from a date string and a time string.
+Every protected conversion of `DateTimeUtcValueObject` SHALL give a value of kind Utc: from a `DateTime`, from a `DateTime` in a time zone, from a date and a time, from a `DateOnly` and a `TimeOnly`, from a string and from a date string and a time string.
 
 #### Scenario: A date string and a time string with an offset
 

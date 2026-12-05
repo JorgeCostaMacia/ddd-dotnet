@@ -20,7 +20,10 @@ dotnet add package JorgeCostaMacia.DDD.DomainEvent
 ```csharp
 using JorgeCostaMacia.DDD.DomainEvent.Domain;
 
-internal sealed record OrderPlaced(Guid OrderId) : IDomainEvent;
+internal sealed record OrderPlacedEvent(
+    Guid OrderId,
+    string Reference,
+    DateTime PlacedAt) : IDomainEvent;
 ```
 
 A messaging library can extend the marker, so its own events fit an aggregate's event list and the domain still names no transport.

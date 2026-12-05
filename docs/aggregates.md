@@ -91,7 +91,7 @@ private void Validate() => OrderValidator.Create().ValidateAndThrow(this);
 
 An event is a `record` that implements `IDomainEvent`, named in the past tense after what happened, with the `Event` suffix (`OrderPlacedEvent`, `OrderCancelledEvent`). `IDomainEvent` has no members and knows no transport. A messaging library can extend it, so its own events fit the root's list and the domain still names no transport.
 
-The root collects its events:
+The root collects its events. `Aggregate` implements `IAggregate`, which declares the three members:
 
 | Member | What it does |
 | --- | --- |
@@ -116,4 +116,4 @@ foreach (IDomainEvent placed in order.PullEvents())
 
 ## Entities
 
-`IEntity` marks a type that has an identity and a lifecycle: two entities with the same identity are the same entity, whatever their other values. It has no members.
+`IEntity` marks a type that has an identity and a lifecycle: two entities with the same identity are the same entity, whatever their other values. It has no members and no equality: the type that implements it compares by its identity itself.
