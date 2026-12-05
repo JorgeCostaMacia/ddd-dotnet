@@ -119,8 +119,16 @@ public record DoubleValueObject : IValueObject
     /// <summary>Converts a float to a double value.</summary>
     protected static double Convert(float value) => Convert((double)value);
 
-    /// <summary>Converts a decimal to a double value (may lose precision).</summary>
-    protected static double Convert(decimal value) => Convert((double)value);
+    /// <summary>
+    /// Converts a decimal to the nearest double value, through its invariant text: the cast rounds differently on
+    /// .NET 10 and .NET 11, and the text gives the nearest value on both. A double keeps about 15 to 17 significant
+    /// digits, so the conversion can lose precision.
+    /// </summary>
+    protected static double Convert(decimal value)
+        => Convert(double.Parse(
+            value.ToString(CultureInfo.InvariantCulture),
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture));
 
     /// <summary>Converts a boolean to a double value (true = 1, false = 0).</summary>
     protected static double Convert(bool value) => Convert(value ? 1d : 0d);

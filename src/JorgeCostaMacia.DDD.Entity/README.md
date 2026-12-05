@@ -34,7 +34,7 @@ Two entities with the same identity are the same entity, whatever their other va
 
 ## Requirements
 
-The **.NET 10** or **.NET 11** SDK.
+A project on **.NET 10** or **.NET 11**.
 
 ## About
 

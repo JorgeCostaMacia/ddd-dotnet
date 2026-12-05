@@ -29,6 +29,19 @@ public sealed class DateValueObjectTests
     public void Create_OnTheFloor_ThrowsDateValueObjectValidationException()
         => Assert.Throws<DateValueObjectValidationException>(() => DateValueObject.Create(new DateOnly(1900, 1, 1)));
 
+    // Exactly one day past the ceiling fails. The date is read before and after the call: when a midnight passes in
+    // between, the ceiling moved, and the case is skipped instead of passing for the wrong reason.
+    [Fact]
+    public void Create_OneDayAfterTheCeiling_ThrowsDateValueObjectValidationException()
+    {
+        DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        System.Exception? thrown = Record.Exception(() => DateValueObject.Create(today.AddYears(100).AddDays(1)));
+
+        Assert.SkipWhen(DateOnly.FromDateTime(DateTime.UtcNow) != today, "A midnight passed during the test.");
+        Assert.IsType<DateValueObjectValidationException>(thrown);
+    }
+
     // Two days past the ceiling, so that the case still fails when a midnight passes between the test's read of the
     // clock and the validator's.
     [Fact]

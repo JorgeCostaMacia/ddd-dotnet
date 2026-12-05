@@ -92,6 +92,20 @@ file sealed class RawValidationException : ValidationException
     { }
 }
 
+file sealed class ListErrorException : ErrorException
+{
+    public ListErrorException(ImmutableList<string> errors)
+        : base(Guid.NewGuid(), "T", Guid.NewGuid(), 400, DateTime.UtcNow, "m", null, errors)
+    { }
+}
+
+file sealed class ListValidationException : ValidationException
+{
+    public ListValidationException(ImmutableList<ValidationFailure> validations)
+        : base(Guid.NewGuid(), "T", Guid.NewGuid(), 400, DateTime.UtcNow, "m", null, validations)
+    { }
+}
+
 // A sequence that can be read only once, as a stream or a query on a reader.
 file sealed class SinglePass<T> : IEnumerable<T>
 {
@@ -273,6 +287,33 @@ public sealed class OptionalMetadataCtorTests
         _ = new AnyErrorException(errors);
 
         Assert.Equal(1, reads);
+    }
+
+    // A transport never fails to rebuild an exception: a null list from the wire becomes an empty one.
+    [Fact]
+    public void FullErrorCtor_WithANullList_GivesAnEmptyList()
+        => Assert.Empty(new ListErrorException(null!).Errors);
+
+    [Fact]
+    public void FullValidationCtor_WithANullList_GivesAnEmptyList()
+        => Assert.Empty(new ListValidationException(null!).Validations);
+
+    // A blank error stays in the list but adds nothing to the message.
+    [Fact]
+    public void ErrorCtor_WithBlankErrors_LeavesThemOutOfTheMessage()
+    {
+        AnyErrorException exception = new AnyErrorException(new string[] { "out of stock", "", "  " });
+
+        Assert.Equal(3, exception.Errors.Count);
+        Assert.Equal($"{exception.AggregateId}/ErrorException => out of stock", exception.Message);
+    }
+
+    [Fact]
+    public void ErrorCtor_WithOnlyBlankErrors_HasNoArrow()
+    {
+        AnyErrorException exception = new AnyErrorException(new string[] { "", "" });
+
+        Assert.Equal($"{exception.AggregateId}/ErrorException", exception.Message);
     }
 
     [Fact]

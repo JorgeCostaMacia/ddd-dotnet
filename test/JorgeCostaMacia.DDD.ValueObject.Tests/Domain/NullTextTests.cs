@@ -121,8 +121,8 @@ public sealed class NullTextTests
     [Fact]
     public void ConvertDateAndTime_WithANullPart_ThrowsArgumentNullException()
     {
-        Assert.Throws<ArgumentNullException>(() => NullDateTime.Convert(null!, "10:00"));
-        Assert.Throws<ArgumentNullException>(() => NullDateTime.Convert("2026-01-01", null!));
+        Assert.Throws<ArgumentNullException>("valueDate", () => NullDateTime.Convert(null!, "10:00"));
+        Assert.Throws<ArgumentNullException>("valueTime", () => NullDateTime.Convert("2026-01-01", null!));
         Assert.Throws<ArgumentNullException>("valueDate", () => NullDateTimeUtc.Convert(null!, "10:00"));
         Assert.Throws<ArgumentNullException>("valueTime", () => NullDateTimeUtc.Convert("2026-01-01", null!));
     }
@@ -143,6 +143,16 @@ public sealed class NullTextTests
     [Fact]
     public void Create_OnAStringBase_WithANullText_ThrowsArgumentNullException()
         => Assert.Throws<ArgumentNullException>(() => StringValueObject.Create(null!));
+
+    // A value object hydrated with null still prints, as an empty text, so a log line never throws.
+    [Fact]
+    public void ToString_OfAHydratedNull_IsEmpty()
+    {
+        Assert.Equal(string.Empty, new StringValueObject(null!).ToString());
+        Assert.Equal(string.Empty, new ByteValueObject(null!).ToString());
+        Assert.Equal(string.Empty, new UriValueObject(null!).ToString());
+        Assert.Equal(string.Empty, $"{UriValueObject.From(null!)}");
+    }
 
     // Absence is still not an error: the OrNull pair gives null for a null text.
     [Fact]

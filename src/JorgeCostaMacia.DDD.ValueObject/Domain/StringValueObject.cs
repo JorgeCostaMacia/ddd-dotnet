@@ -152,5 +152,5 @@ public record StringValueObject : IValueObject
     /// the bare value without repeating this method.
     /// </remarks>
     /// <returns>The internal value (<see cref="Value"/>).</returns>
-    public sealed override string ToString() => Value.ToString();
+    public sealed override string ToString() => Value ?? string.Empty;
 }

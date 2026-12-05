@@ -9,8 +9,11 @@ namespace JorgeCostaMacia.DDD.Aggregate.Domain;
 /// <remarks>
 /// <para>
 /// This class handles the internal storage of events and provides the necessary
-/// logic to add events and to pull and clear them, ensuring that events are only
-/// published once when the aggregate's state is persisted.
+/// logic to add events and to pull and clear them: each event is returned by <see cref="PullEvents"/> once.
+/// </para>
+/// <para>
+/// An instance is not thread-safe: it belongs to one unit of work, and its events are added and pulled on one
+/// thread at a time.
 /// </para>
 /// <para>
 /// Whether an aggregate is loaded from persistence — its state restored independently of this

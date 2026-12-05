@@ -120,7 +120,10 @@ public record DateTimeValueObject : IValueObject
     /// that ends in <c>Z</c> gives <see cref="DateTimeKind.Utc"/> with the same clock time. A value with an offset or
     /// with <c>GMT</c> gives the wall-clock time as written, with <see cref="DateTimeKind.Unspecified"/>: the zone is
     /// dropped, not applied. A value without a zone gives the time as written, with
-    /// <see cref="DateTimeKind.Unspecified"/>. The time zone of the server never takes part.
+    /// <see cref="DateTimeKind.Unspecified"/>. The time zone of the server never takes part. A value with an offset
+    /// whose UTC instant falls out of the range of <see cref="DateTime"/> (a few hours from <c>0001-01-01</c> or from
+    /// <c>9999-12-31</c>, such as <c>9999-12-31T23:30-05:00</c>) throws <see cref="FormatException"/>; the validator
+    /// rejects those dates anyway.
     /// </summary>
     protected static DateTime Convert(string value) => Convert(Parse(value));
 
@@ -130,7 +133,7 @@ public record DateTimeValueObject : IValueObject
     /// result keeps the <see cref="DateTimeKind"/> of the date.
     /// </summary>
     protected static DateTime Convert(string valueDate, string valueTime)
-        => Convert(Parse(valueDate), Parse(valueTime));
+        => Convert(Parse(TextInput.Trim(valueDate)), Parse(TextInput.Trim(valueTime)));
 
     /// <summary>
     /// Parses a trimmed string in the invariant culture through <see cref="DateTimeOffset"/>, which keeps the

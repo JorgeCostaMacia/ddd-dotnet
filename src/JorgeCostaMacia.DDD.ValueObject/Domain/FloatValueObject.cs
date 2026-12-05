@@ -119,9 +119,15 @@ public record FloatValueObject : IValueObject
     protected static float Convert(int value) => Convert((float)value);
 
     /// <summary>
-    /// Converts a decimal to a float value.
+    /// Converts a decimal to the nearest float value, through its invariant text: the cast rounds differently on
+    /// .NET 10 and .NET 11, and the text gives the nearest value on both. A float keeps about 7 significant digits,
+    /// so the conversion can lose precision.
     /// </summary>
-    protected static float Convert(decimal value) => Convert((float)value);
+    protected static float Convert(decimal value)
+        => Convert(float.Parse(
+            value.ToString(CultureInfo.InvariantCulture),
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture));
 
     /// <summary>
     /// Converts a boolean to a float value (true = 1, false = 0).

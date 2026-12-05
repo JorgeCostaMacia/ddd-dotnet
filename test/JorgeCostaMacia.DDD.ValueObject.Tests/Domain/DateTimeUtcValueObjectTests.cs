@@ -98,6 +98,22 @@ public sealed class DateTimeUtcValueObjectTests
         Assert.Equal(DateTimeKind.Utc, result.Kind);
     }
 
+    // On Linux the rules of America/Indiana/Winamac meet on 2007-03-11, and the earlier one has no daylight delta. The
+    // gap (CST, UTC-6, to EDT, UTC-4) is moved by its length, read with the offset before it, not by a delta of zero,
+    // which threw.
+    [Fact]
+    public void Convert_FromAGapWhereTwoRulesMeet_ConvertsToUtcWithoutThrowing()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Rules that meet on one date come from the Linux zone data.");
+        TimeZoneInfo winamac = TimeZoneInfo.FindSystemTimeZoneById("America/Indiana/Winamac");
+        DateTime gap = new DateTime(2007, 3, 11, 2, 30, 0);
+        Assert.True(winamac.IsInvalidTime(gap));   // sanity: this local time does not exist
+
+        DateTime result = TestUtc.ConvertToUtc(gap, winamac);
+
+        Assert.Equal(new DateTime(2007, 3, 11, 8, 30, 0, DateTimeKind.Utc), result);
+    }
+
     // A time without a date takes the current UTC date, never the date of the server.
     [Fact]
     public void Convert_FromATimeWithoutADate_TakesTheUtcDate()

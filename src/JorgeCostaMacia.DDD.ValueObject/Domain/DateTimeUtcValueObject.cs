@@ -145,8 +145,10 @@ public record DateTimeUtcValueObject : DateTimeValueObject
 
     /// <summary>
     /// Treats <paramref name="value"/> as a local time in <paramref name="fromTimeZone"/> and converts it to UTC.
-    /// If the value falls in a daylight-saving spring-forward gap (a non-existent local time), it is shifted
-    /// forward by the zone's daylight delta so it lands on a valid instant.
+    /// A value in a gap (a local time that does not exist, as in a spring-forward change or a change of the base
+    /// offset) is moved forward by the length of the gap: it is read with the offset in force before the gap, so
+    /// <c>2026-03-29 02:30</c> in <c>Europe/Madrid</c> gives <c>01:30</c> UTC, whatever the adjustment rules of the
+    /// platform say. An ambiguous value, which occurs two times, is taken as standard time.
     /// </summary>
     /// <param name="value">The wall-clock value to convert.</param>
     /// <param name="fromTimeZone">The time zone the wall-clock value is expressed in.</param>
@@ -158,12 +160,10 @@ public record DateTimeUtcValueObject : DateTimeValueObject
     {
         DateTime local = DateTime.SpecifyKind(value, DateTimeKind.Unspecified);
 
-        if (fromTimeZone.IsInvalidTime(local))
-        {
-            local = local.Add(DaylightDelta(fromTimeZone, local));
-        }
-
-        return TimeZoneInfo.ConvertTimeToUtc(local, fromTimeZone);
+        // A gap is at most one day long, so one day earlier is before it.
+        return fromTimeZone.IsInvalidTime(local)
+            ? DateTime.SpecifyKind(local - fromTimeZone.GetUtcOffset(local.AddDays(-1)), DateTimeKind.Utc)
+            : TimeZoneInfo.ConvertTimeToUtc(local, fromTimeZone);
     }
 
     /// <summary>
@@ -181,8 +181,10 @@ public record DateTimeUtcValueObject : DateTimeValueObject
             .UtcDateTime;
 
     /// <summary>
-    /// Returns the daylight-saving delta of <paramref name="fromTimeZone"/> applicable to <paramref name="value"/>
-    /// (used to skip a spring-forward gap). Falls back to one hour.
+    /// Returns the daylight-saving delta of the first adjustment rule of <paramref name="fromTimeZone"/> whose dates
+    /// contain <paramref name="value"/>, or one hour when no rule does. Where two rules meet on the same date, as on
+    /// Linux, it is the earlier rule. <see cref="Convert(DateTime, TimeZoneInfo)"/> does not use it: the length of a
+    /// gap is not always the daylight delta.
     /// </summary>
     /// <param name="fromTimeZone">The time zone whose adjustment rules are inspected.</param>
     /// <param name="value">The value whose applicable daylight delta is looked up.</param>

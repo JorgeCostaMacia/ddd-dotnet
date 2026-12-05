@@ -151,5 +151,5 @@ public record UriValueObject : IValueObject
 
     /// <summary>Returns the text the URI was built from, as it arrived (<see cref="Uri.OriginalString"/>).</summary>
     /// <returns>The original URI text.</returns>
-    public sealed override string ToString() => Value.OriginalString;
+    public sealed override string ToString() => Value?.OriginalString ?? string.Empty;
 }

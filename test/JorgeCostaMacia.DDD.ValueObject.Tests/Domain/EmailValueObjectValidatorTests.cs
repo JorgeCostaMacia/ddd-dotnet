@@ -8,18 +8,38 @@ public sealed class EmailValueObjectValidatorTests
 {
     private static readonly EmailValueObjectValidator _validator = EmailValueObjectValidator.Create();
 
-    // The base takes every address the standard does, the rare ones included: narrowing it is a derived Value Object's
-    // job.
+    // The base takes the addresses of the standard but IP literals, the rare ones included: narrowing it is a derived
+    // Value Object's job.
     [Theory]
     [InlineData("user@host.com")]
     [InlineData("a.b+tag@sub.domain.co")]
     [InlineData("User@Host.COM")]          // case is kept, not rejected
     [InlineData("a@localhost")]            // dotless domain
-    [InlineData("a@[1.2.3.4]")]            // IP literal
     [InlineData("\"a b\"@c.com")]          // quoted local part
     [InlineData("jose@españa.es")]         // non-ASCII domain
+    [InlineData("a@भारत.in")]              // Devanagari, with a vowel sign (a combining mark)
+    [InlineData("a@हिन्दी.भारत")]            // Devanagari, with a virama
+    [InlineData("a@இந்தியா.in")]           // Tamil
     public void Validate_WithAnyStandardAddress_Passes(string value)
         => Assert.True(_validator.Validate(EmailValueObject.From(value)).IsValid);
+
+    // An IP literal skips every check on the domain and can make a mail server deliver to an internal host.
+    [Theory]
+    [InlineData("a@[1.2.3.4]")]
+    [InlineData("a@[127.0.0.1]")]
+    [InlineData("a@[IPv6:2001:db8::1]")]
+    [InlineData("a@[foo]")]
+    public void Validate_WithAnIpLiteral_FailsTheDomainRule(string value)
+        => Assert.Contains(
+            _validator.Validate(EmailValueObject.From(value)).Errors,
+            e => e.ErrorCode == "EmailDomainValidator");
+
+    // A combining mark follows a letter, so a label cannot start with one.
+    [Fact]
+    public void Validate_WithALabelThatStartsWithAMark_FailsTheDomainRule()
+        => Assert.Contains(
+            _validator.Validate(EmailValueObject.From("a@\u093Eb.in")).Errors,
+            e => e.ErrorCode == "EmailDomainValidator");
 
     [Theory]
     [InlineData("")]                       // empty

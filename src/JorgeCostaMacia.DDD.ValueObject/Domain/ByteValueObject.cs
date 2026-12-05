@@ -153,5 +153,5 @@ public record ByteValueObject : IValueObject
     /// Returns the byte array encoded as Base64: the format that the protected <see cref="Convert(string)"/> reads.
     /// </summary>
     /// <returns>The internal byte array (<see cref="Value"/>) as a Base64 string.</returns>
-    public sealed override string ToString() => System.Convert.ToBase64String(Value);
+    public sealed override string ToString() => Value is null ? string.Empty : System.Convert.ToBase64String(Value);
 }

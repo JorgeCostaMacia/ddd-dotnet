@@ -43,7 +43,7 @@ The types are abstract: a bounded context derives one concrete exception for eac
 
 ## Requirements
 
-The **.NET 10** or **.NET 11** SDK.
+A project on **.NET 10** or **.NET 11**.
 
 Depends on [FluentValidation](https://www.nuget.org/packages/FluentValidation/).
 

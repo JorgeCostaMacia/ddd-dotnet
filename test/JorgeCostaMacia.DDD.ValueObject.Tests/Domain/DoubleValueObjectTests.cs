@@ -14,7 +14,7 @@ public sealed class DoubleValueObjectTests
     public void From_WithADouble_KeepsTheValue()
         => Assert.Equal(2.5d, DoubleValueObject.From(2.5d).Value);
 
-    // The validator has no rules, so Create never throws.
+    // The only rule is a finite value, so a finite double passes.
     [Fact]
     public void Create_WithADouble_KeepsTheValue()
         => Assert.Equal(2.5d, DoubleValueObject.Create(2.5d).Value);
@@ -65,6 +65,12 @@ public sealed class DoubleValueObjectTests
         Assert.Equal(1d, TestDouble.Convert(true));
         Assert.Equal(0d, TestDouble.Convert(false));
     }
+
+    // The cast from decimal rounds differently on .NET 10 (0.33333333333333337) and .NET 11; the text gives the
+    // nearest double on both.
+    [Fact]
+    public void Convert_FromADecimal_GivesTheNearestDoubleOnEveryTarget()
+        => Assert.Equal(0.3333333333333333d, TestDouble.Convert(0.3333333333333333333333333333m));
 
     public sealed record TestDouble : DoubleValueObject
     {

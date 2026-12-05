@@ -62,6 +62,26 @@ public sealed class DateTimeValueObjectTests
     }
 
     [Fact]
+    public void Create_AtTheLastTickOfTheCeilingDay_AcceptsIt()
+    {
+        DateTime last = DateTime.UtcNow.Date.AddYears(100).AddDays(1).AddTicks(-1);
+
+        Assert.Equal(last, DateTimeValueObject.Create(last).Value);
+    }
+
+    // The ceiling is exclusive: midnight after the ceiling day fails. A midnight during the test skips it.
+    [Fact]
+    public void Create_AtTheFirstTickAfterTheCeilingDay_Throws()
+    {
+        DateTime today = DateTime.UtcNow.Date;
+
+        System.Exception? thrown = Record.Exception(() => DateTimeValueObject.Create(today.AddYears(100).AddDays(1)));
+
+        Assert.SkipWhen(DateTime.UtcNow.Date != today, "A midnight passed during the test.");
+        Assert.IsType<DateTimeValueObjectValidationException>(thrown);
+    }
+
+    [Fact]
     public void Create_OnInvalid_ThrowsDateTimeValueObjectValidationException()
         => Assert.Throws<DateTimeValueObjectValidationException>(
             () => DateTimeValueObject.Create(new DateTime(1800, 1, 1)));

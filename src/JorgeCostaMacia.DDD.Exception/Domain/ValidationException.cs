@@ -35,6 +35,9 @@ public abstract class ValidationException : DomainException
     /// Immutable list of validation failures that caused this exception.
     /// Each item typically contains the member name and the error message.
     /// </summary>
+    /// <remarks>Never <see langword="null"/>: a null list given to the full constructor becomes an empty list. An empty
+    /// list means that the exception carries no detail, not that nothing failed: the exception itself is the error.
+    /// Read <c>Count</c> to know whether there is detail.</remarks>
     public ImmutableList<ValidationFailure> Validations { get; init; }
 
     /// <summary>
@@ -49,7 +52,8 @@ public abstract class ValidationException : DomainException
     /// <param name="message">Optional exception message passed to the base <see cref="System.Exception"/>.</param>
     /// <param name="innerException">Inner exception, if any.</param>
     /// <param name="validations">Immutable list of validation failures to be stored in the <see cref="Validations"/>
-    /// property.</param>
+    /// property, as given; <see langword="null"/> becomes an empty list, so a transport never fails to rebuild the
+    /// exception.</param>
     protected ValidationException(
         Guid aggregateId,
         string aggregateType,
@@ -69,7 +73,7 @@ public abstract class ValidationException : DomainException
         innerException
     )
     {
-        Validations = validations;
+        Validations = validations ?? ImmutableList<ValidationFailure>.Empty;
     }
 
     /// <summary>

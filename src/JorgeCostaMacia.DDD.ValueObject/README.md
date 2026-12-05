@@ -35,7 +35,7 @@ A value object of your own derives from the base of its primitive and declares t
 
 ## Requirements
 
-The **.NET 10** or **.NET 11** SDK.
+A project on **.NET 10** or **.NET 11**.
 
 Depends on [JorgeCostaMacia.DDD.Exception](https://www.nuget.org/packages/JorgeCostaMacia.DDD.Exception/) and [FluentValidation](https://www.nuget.org/packages/FluentValidation/).
 

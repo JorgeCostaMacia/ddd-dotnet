@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Mail;
 using FluentValidation;
 using FluentValidation.Results;
@@ -19,10 +20,11 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// plus <c>b@c.com</c>, and a comma list as one of its addresses.
 /// </para>
 /// <para>
-/// The base takes every address the standard does, the rare ones included: a dotless domain (<c>a@localhost</c>),
-/// an IP literal, a quoted local part, a non-ASCII domain. It also keeps the case as it arrived. A derived Value
-/// Object that needs a narrower rule (an address deliverable on the internet, a fixed domain) or a normalized one
-/// (lower case, to compare) adds it.
+/// The base takes the addresses of the standard, the rare ones included: a dotless domain (<c>a@localhost</c>), a
+/// quoted local part, a non-ASCII domain. The one exception is an IP literal (<c>a@[192.0.2.1]</c>), which it rejects:
+/// it skips every check on the domain and can make a mail server deliver to a host of the internal network. It keeps
+/// the case as it arrived. A derived Value Object that needs a narrower rule (an address deliverable on the
+/// internet, a fixed domain) or a normalized one (lower case, to compare) adds it.
 /// </para>
 /// <list type="bullet">
 ///     <item><description>
@@ -37,9 +39,9 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 ///     </description></item>
 ///     <item><description>
 ///         <b>The limits of the standard,</b> which <see cref="MailAddress"/> does not check: at most 254
-///         characters, a local part of at most 64 that does not end in a dot (unless quoted), and a domain that is
-///         an IP literal or labels of 1 to 63 letters (any script), digits and hyphens, with no hyphen at either end
-///         and no dot at the end.
+///         characters, a local part of at most 64 that does not end in a dot (unless quoted), and a domain of
+///         labels of 1 to 63 letters (any script, with its combining marks), digits and hyphens, with no hyphen and
+///         no mark at the start, no hyphen at the end and no dot at the end of the domain. An IP literal fails.
 ///     </description></item>
 /// </list>
 /// </remarks>
@@ -100,8 +102,9 @@ public class EmailValueObjectValidator : AbstractValidator<EmailValueObject>
     }
 
     /// <summary>
-    /// Checks the domain (the text after the last <c>@</c>): an IP literal in brackets passes; otherwise no dot at
-    /// the end, and each label has 1 to 63 letters (any script), digits or hyphens, with no hyphen at either end.
+    /// Checks the domain (the text after the last <c>@</c>): no IP literal, no dot at the end, and each label has 1
+    /// to 63 letters (any script), combining marks, digits, hyphens or the joiners ZWJ and ZWNJ, starts with a
+    /// letter or a digit and does not end with a hyphen.
     /// A value without an <c>@</c> passes: the email rule reports it.
     /// </summary>
     /// <param name="value">The address to check.</param>
@@ -115,20 +118,27 @@ public class EmailValueObjectValidator : AbstractValidator<EmailValueObject>
             return true;
         }
 
-        string domain = value![(at + 1)..];
-
-        if (domain.StartsWith('[') && domain.EndsWith(']'))
-        {
-            return true;
-        }
-
-        return domain
+        return value![(at + 1)..]
             .Split('.')
             .All(label => label.Length is > 0 and <= 63
-                && !label.StartsWith('-')
+                && char.IsLetterOrDigit(label[0])
                 && !label.EndsWith('-')
-                && label.All(c => char.IsLetterOrDigit(c) || c == '-'));
+                && label.All(IsALabelCharacter));
     }
+
+    /// <summary>
+    /// Tells whether a character can be part of a domain label: a letter or a digit of any script, a combining mark
+    /// (the vowel signs and the virama of Devanagari, Tamil or Bengali are marks, not letters), a hyphen, or a
+    /// joiner (ZWNJ, ZWJ). A bracket of an IP literal is none of them.
+    /// </summary>
+    /// <param name="c">The character to check.</param>
+    /// <returns><see langword="true"/> when the character can be part of a label.</returns>
+    private static bool IsALabelCharacter(char c)
+        => char.IsLetterOrDigit(c)
+            || c is '-' or '\u200C' or '\u200D'
+            || char.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark
+                or UnicodeCategory.SpacingCombiningMark
+                or UnicodeCategory.EnclosingMark;
 
     /// <summary>
     /// Fabricates a self-contained, ready-to-use instance of the validator, chaining the

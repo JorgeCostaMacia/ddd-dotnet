@@ -14,7 +14,7 @@ public sealed class FloatValueObjectTests
     public void From_WithAFloat_KeepsTheValue()
         => Assert.Equal(2.5f, FloatValueObject.From(2.5f).Value);
 
-    // The validator has no rules, so Create never throws.
+    // The only rule is a finite value, so a finite float passes.
     [Fact]
     public void Create_WithAFloat_KeepsTheValue()
         => Assert.Equal(2.5f, FloatValueObject.Create(2.5f).Value);
@@ -77,6 +77,12 @@ public sealed class FloatValueObjectTests
         Assert.Equal(1f, TestFloat.Convert(true));
         Assert.Equal(0f, TestFloat.Convert(false));
     }
+
+    // The cast from decimal rounds differently on .NET 10 (5.6181684E+26) and .NET 11; the text gives the nearest
+    // float on both.
+    [Fact]
+    public void Convert_FromADecimal_GivesTheNearestFloatOnEveryTarget()
+        => Assert.Equal(5.6181688E+26f, TestFloat.Convert(561816859860741381881136781.7m));
 
     public sealed record TestFloat : FloatValueObject
     {

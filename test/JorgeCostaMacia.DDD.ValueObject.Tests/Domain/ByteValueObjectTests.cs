@@ -18,7 +18,7 @@ public sealed class ByteValueObjectTests
         Assert.Equal(data, ByteValueObject.From(data).Value);
     }
 
-    // The validator has no rules, so Create never throws.
+    // The only rule is not null, so an array passes.
     [Fact]
     public void Create_WithAByteArray_KeepsTheValue()
     {

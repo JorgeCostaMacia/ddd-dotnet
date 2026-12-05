@@ -32,6 +32,15 @@ public sealed class JsonValueObjectValidatorTests
     public void Validate_WithInvalidJson_Fails(string value)
         => Assert.False(_validator.Validate(JsonValueObject.From(value)).IsValid);
 
+    // JsonDocument reads at most 64 levels, so a deeper document is a failure.
+    [Theory]
+    [InlineData(64, true)]
+    [InlineData(65, false)]
+    public void Validate_AtTheDepthLimit_FollowsJsonDocument(int depth, bool valid)
+        => Assert.Equal(
+            valid,
+            _validator.Validate(JsonValueObject.From(new string('[', depth) + new string(']', depth))).IsValid);
+
     // A lone surrogate cannot be written as UTF-8, so the parser never sees it: it is a failure, not a crash.
     [Fact]
     public void Validate_WithALoneSurrogate_Fails()

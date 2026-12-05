@@ -101,6 +101,26 @@ public sealed class UriValueObjectTests
     public void Convert_FromInvalidString_Throws()
         => Assert.Throws<UriFormatException>(() => TestUri.Convert("http://"));
 
+    [Fact]
+    public void Equals_WithTheSameInstance_IsTrue()
+    {
+        UriValueObject value = UriValueObject.From(_uri);
+
+        Assert.True(value.Equals(value));
+    }
+
+    [Fact]
+    public void Equals_WithNull_IsFalse()
+        => Assert.False(UriValueObject.From(_uri).Equals((UriValueObject?)null));
+
+    // The same URI in a derived type is another value: equality includes the type.
+    [Fact]
+    public void Equals_WithADerivedTypeOfTheSameUri_IsFalse()
+    {
+        Assert.False(UriValueObject.From(_uri).Equals(new TestUri(_uri)));
+        Assert.False(new TestUri(_uri).Equals(UriValueObject.From(_uri)));
+    }
+
     // An empty text is not a URI: .NET would build an empty relative URI from it.
     [Theory]
     [InlineData("")]

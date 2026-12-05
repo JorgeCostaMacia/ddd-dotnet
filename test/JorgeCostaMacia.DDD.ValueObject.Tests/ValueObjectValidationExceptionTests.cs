@@ -109,11 +109,11 @@ public sealed class ValueObjectValidationExceptionTests
         Guid aggregateCode = Guid.NewGuid();
         DateTime occurredAt = new DateTime(2026, 9, 10, 12, 0, 0, DateTimeKind.Utc);
         ConstructorInfo constructor = ConstructorWith(exception, 8, typeof(ImmutableList<ValidationFailure>));
+        ImmutableList<ValidationFailure> validations = ImmutableList.Create(new ValidationFailure("Value", "is wrong"));
 
         object instance = constructor.Invoke(new object?[]
         {
-            aggregateId, "Some.Type", aggregateCode, 422, occurredAt, "message", null,
-            ImmutableList<ValidationFailure>.Empty
+            aggregateId, "Some.Type", aggregateCode, 422, occurredAt, "message", null, validations
         });
 
         Assert.Equal(aggregateId, Read<Guid>(instance, "AggregateId"));
@@ -121,6 +121,8 @@ public sealed class ValueObjectValidationExceptionTests
         Assert.Equal(aggregateCode, Read<Guid>(instance, "AggregateCode"));
         Assert.Equal(422, Read<int>(instance, "AggregateHttpCode"));
         Assert.Equal(occurredAt, Read<DateTime>(instance, "AggregateOccurredAt"));
+        Assert.Equal("message", Read<string>(instance, "Message"));
+        Assert.Same(validations, Read<ImmutableList<ValidationFailure>>(instance, "Validations"));
     }
 
     private static object Construct(

@@ -35,6 +35,9 @@ public abstract class ErrorException : DomainException
     /// <summary>
     /// Immutable list of error messages describing the reasons for this exception.
     /// </summary>
+    /// <remarks>Never <see langword="null"/>: a null list given to the full constructor becomes an empty list. An empty
+    /// list means that the exception carries no detail, not that nothing failed: the exception itself is the error.
+    /// Read <c>Count</c> to know whether there is detail.</remarks>
     public ImmutableList<string> Errors { get; init; }
 
     /// <summary>
@@ -47,7 +50,9 @@ public abstract class ErrorException : DomainException
     /// <param name="aggregateOccurredAt">Timestamp of when this exception occurred.</param>
     /// <param name="message">Optional exception message passed to the base <see cref="System.Exception"/>.</param>
     /// <param name="innerException">Inner exception, if any.</param>
-    /// <param name="errors">Immutable list of error messages to be stored in the <see cref="Errors"/> property.</param>
+    /// <param name="errors">Immutable list of error messages to be stored in the <see cref="Errors"/> property, as
+    /// given; <see langword="null"/> becomes an empty list, so a transport never fails to rebuild the
+    /// exception.</param>
     protected ErrorException(
         Guid aggregateId,
         string aggregateType,
@@ -67,7 +72,7 @@ public abstract class ErrorException : DomainException
         innerException
     )
     {
-        Errors = errors;
+        Errors = errors ?? ImmutableList<string>.Empty;
     }
 
     /// <summary>
@@ -156,7 +161,8 @@ public abstract class ErrorException : DomainException
 
     /// <summary>
     /// Gives the message of the exception: <paramref name="message"/> when it has text, otherwise the
-    /// <paramref name="errors"/> joined with semicolons.
+    /// <paramref name="errors"/> that have text, joined with semicolons. A blank error stays in
+    /// <see cref="Errors"/> but adds nothing to the message.
     /// </summary>
     /// <param name="message">The message that the caller gave, or <see langword="null"/>.</param>
     /// <param name="errors">The error messages to join when the message has no text.</param>
@@ -164,5 +170,7 @@ public abstract class ErrorException : DomainException
     private static string Describe(
         string? message,
         IEnumerable<string> errors
-    ) => string.IsNullOrWhiteSpace(message) ? string.Join("; ", errors) : message;
+    ) => string.IsNullOrWhiteSpace(message)
+        ? string.Join("; ", errors.Where(e => !string.IsNullOrWhiteSpace(e)))
+        : message;
 }
