@@ -96,7 +96,7 @@ public record StringValueObject : IValueObject
     /// </summary>
     /// <param name="value">The string to convert.</param>
     /// <returns>The cleansed string.</returns>
-    protected static string Convert(string value) => value.Trim();
+    protected static string Convert(string value) => TextInput.Trim(value);
 
     /// <summary>
     /// Converts an integer to a string.

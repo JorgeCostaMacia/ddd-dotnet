@@ -104,7 +104,7 @@ public record BoolValueObject : IValueObject
     /// </summary>
     protected static bool Convert(string value)
     {
-        string token = value.Trim().ToUpperInvariant();
+        string token = TextInput.Trim(value).ToUpperInvariant();
 
         if (_true.Contains(token))
         {

@@ -8,17 +8,21 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This validator performs checks on the encapsulated <see cref="byte"/>[] value.
-/// Specific validation rules (e.g., length limits, content checks) should be defined within the constructor.
+/// This validator requires the encapsulated <see cref="byte"/>[] array to be present; an empty array is valid. A
+/// derived Value Object adds its own rules (a length, a content check) in its own validator.
 /// </para>
 /// </remarks>
 public class ByteValueObjectValidator : AbstractValidator<ByteValueObject>
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="ByteValueObjectValidator"/> class.
-    /// Validation rules (if any) are defined within the body of this constructor.
+    /// Initializes a new instance of the <see cref="ByteValueObjectValidator"/> class and defines the validation
+    /// rule: the array is not null.
     /// </summary>
-    public ByteValueObjectValidator() { }
+    public ByteValueObjectValidator()
+    {
+        RuleFor(v => v.Value)
+            .NotNull();
+    }
 
     /// <summary>
     /// Fabricates a self-contained, ready-to-use instance of the validator.

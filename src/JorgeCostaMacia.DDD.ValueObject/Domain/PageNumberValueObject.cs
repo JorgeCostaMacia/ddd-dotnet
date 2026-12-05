@@ -87,8 +87,9 @@ public record PageNumberValueObject : IntValueObject
     /// type, which is why it is a method and not a factory.
     /// </remarks>
     /// <param name="pages">See <see cref="PageSizeValueObject.Pages(int)"/>.</param>
-    /// <returns>This page, or the last one that exists when this reached past it.</returns>
-    public int Within(int pages) => Math.Min(Value, pages);
+    /// <returns>This page, or the last one that exists when this reached past it; the first page when there are no
+    /// pages, so the result is always a valid page number.</returns>
+    public int Within(int pages) => Math.Max(Math.Min(Value, pages), 1);
 
     /// <summary>Runs this value object through its own validator, throwing when a rule fails.</summary>
     private void Validate() => PageNumberValueObjectValidator.Create().ValidateAndThrow(this);

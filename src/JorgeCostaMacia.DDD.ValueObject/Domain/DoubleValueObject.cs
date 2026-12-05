@@ -103,7 +103,7 @@ public record DoubleValueObject : IValueObject
     /// </summary>
     protected static double Convert(string value)
     {
-        double result = double.Parse(value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture);
+        double result = double.Parse(TextInput.Trim(value), NumberStyles.Float, CultureInfo.InvariantCulture);
 
         return double.IsInfinity(result)
             ? throw new OverflowException($"{value} is out of the double range")

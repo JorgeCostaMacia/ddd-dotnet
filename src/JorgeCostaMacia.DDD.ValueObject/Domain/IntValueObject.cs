@@ -103,7 +103,7 @@ public record IntValueObject : IValueObject
     /// <c>"5.9"</c> throws <see cref="FormatException"/>.
     /// </summary>
     protected static int Convert(string value)
-        => Convert(decimal.Parse(value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture));
+        => Convert(decimal.Parse(TextInput.Trim(value), NumberStyles.Float, CultureInfo.InvariantCulture));
 
     /// <summary>
     /// Converts a float to an integer. Throws <see cref="FormatException"/> if it has a fractional part (or is NaN) and

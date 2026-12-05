@@ -25,11 +25,15 @@ public sealed class DateTimeUtcValueObjectTests
     }
 
     // A Local value knows its instant, so it is converted rather than relabelled: tagging 10:00 (+02:00) as UTC
-    // would move it two hours. On a UTC host both give the same result; this is what keeps any other host right.
+    // would move it two hours. On a UTC host both give the same result, so the test cannot fail there and says so
+    // as a skip instead of a pass.
     [Fact]
     public void From_WithALocalValue_ConvertsItToTheSameUtcInstant()
     {
         DateTime local = new DateTime(2026, 6, 29, 12, 0, 0, DateTimeKind.Local);
+        Assert.SkipWhen(
+            TimeZoneInfo.Local.GetUtcOffset(local) == TimeSpan.Zero,
+            "The local zone of this host is UTC on this date, so converting and relabelling give the same value.");
 
         DateTimeUtcValueObject valueObject = DateTimeUtcValueObject.From(local);
 
@@ -80,13 +84,30 @@ public sealed class DateTimeUtcValueObjectTests
     [Fact]
     public void Convert_FromATimeInTheDaylightGap_ConvertsToUtcWithoutThrowing()
     {
-        TimeZoneInfo madrid = TimeZoneInfo.FindSystemTimeZoneById("Europe/Madrid");
+        // The IANA id needs ICU on Windows; the Windows id works under NLS too.
+        TimeZoneInfo madrid = TimeZoneInfo.FindSystemTimeZoneById(
+            OperatingSystem.IsWindows() ? "Romance Standard Time" : "Europe/Madrid");
         DateTime gap = new DateTime(2026, 3, 29, 2, 30, 0);   // Spain springs forward 02:00 -> 03:00 on 2026-03-29
 
         Assert.True(madrid.IsInvalidTime(gap));   // sanity: this local time does not exist
 
         DateTime result = TestUtc.ConvertToUtc(gap, madrid);   // must not throw
 
+        // Shifted forward one hour to 03:30 (+02:00), which is 01:30 UTC.
+        Assert.Equal(new DateTime(2026, 3, 29, 1, 30, 0, DateTimeKind.Utc), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    // A time without a date takes the current UTC date, never the date of the server.
+    [Fact]
+    public void Convert_FromATimeWithoutADate_TakesTheUtcDate()
+    {
+        DateTime before = DateTime.UtcNow.Date;
+
+        DateTime result = TestUtc.Convert("10:15");
+
+        Assert.InRange(result.Date, before, DateTime.UtcNow.Date);
+        Assert.Equal(new TimeSpan(10, 15, 0), result.TimeOfDay);
         Assert.Equal(DateTimeKind.Utc, result.Kind);
     }
 

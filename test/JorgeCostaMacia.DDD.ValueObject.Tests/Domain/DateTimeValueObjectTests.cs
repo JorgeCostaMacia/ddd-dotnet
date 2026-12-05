@@ -20,6 +20,14 @@ public sealed class DateTimeValueObjectTests
         Assert.Equal(local, valueObject.Value);                     // not shifted
     }
 
+    // Equality follows DateTime.Equals and ignores the kind, so a value read back from a database with another kind
+    // is still equal to itself.
+    [Fact]
+    public void Equals_WithTheSameClockAndAnotherKind_IsEqual()
+        => Assert.Equal(
+            DateTimeValueObject.From(new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc)),
+            DateTimeValueObject.From(new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Unspecified)));
+
     [Fact]
     public void From_OnInvalid_DoesNotThrow()
         => Assert.Equal(default, DateTimeValueObject.From(default).Value);

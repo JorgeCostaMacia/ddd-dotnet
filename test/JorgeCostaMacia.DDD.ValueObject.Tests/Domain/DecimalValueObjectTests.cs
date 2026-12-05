@@ -44,6 +44,39 @@ public sealed class DecimalValueObjectTests
     public void Convert_FromString_ReadsAnExponent()
         => Assert.Equal(1000m, TestDecimal.Convert("1e3"));
 
+    // A double or a float gives the number as it is written, the same on net10.0 and net11.0: never the 15-digit
+    // rounding of .NET 10 nor the exact binary value of .NET 11.
+    [Theory]
+    [InlineData(0.1, "0.1")]
+    [InlineData(0.12301235123, "0.12301235123")]
+    [InlineData(1234.5678901234567, "1234.5678901234567")]
+    [InlineData(100.05, "100.05")]
+    [InlineData(1e-8, "0.00000001")]
+    [InlineData(1e20, "100000000000000000000")]
+    public void Convert_FromADouble_GivesTheNumberAsItIsWritten(double value, string expected)
+        => Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), TestDecimal.Convert(value));
+
+    [Theory]
+    [InlineData(0.1f, "0.1")]
+    [InlineData(123456792f, "123456790")]
+    [InlineData(0.00012301f, "0.00012301")]
+    public void Convert_FromAFloat_GivesTheNumberAsItIsWritten(float value, string expected)
+        => Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), TestDecimal.Convert(value));
+
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(1e30)]
+    public void Convert_FromADoubleThatIsNotADecimal_Throws(double value)
+        => Assert.Throws<OverflowException>(() => TestDecimal.Convert(value));
+
+    [Theory]
+    [InlineData(float.NaN)]
+    [InlineData(float.NegativeInfinity)]
+    [InlineData(1e30f)]
+    public void Convert_FromAFloatThatIsNotADecimal_Throws(float value)
+        => Assert.Throws<OverflowException>(() => TestDecimal.Convert(value));
+
     [Fact]
     public void Convert_FromOtherNumericTypesAndBool_ReturnsTheEquivalentValue()
     {

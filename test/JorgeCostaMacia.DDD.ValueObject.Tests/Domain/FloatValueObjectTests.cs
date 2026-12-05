@@ -111,6 +111,11 @@ public sealed class FloatValueObjectTests
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
         => Assert.Equal(1.5f, FloatValueObject.CreateOrNull(1.5f)!.Value);
+
+    // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
+    [Fact]
+    public void CreateOrNull_WithAnInvalidValue_StillThrows()
+        => Assert.Throws<FloatValueObjectValidationException>(() => FloatValueObject.CreateOrNull(float.NaN));
     // ToString is culture-invariant: es-ES would write a decimal comma, and sv-SE a Unicode minus sign
     // (U+2212) before a negative number.
     [Fact]

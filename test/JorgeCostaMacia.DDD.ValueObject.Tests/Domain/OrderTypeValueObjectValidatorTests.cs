@@ -23,13 +23,13 @@ public sealed class OrderTypeValueObjectValidatorTests
     public void Validate_WithAnythingButAscOrDesc_Fails(string value)
         => Assert.False(_validator.Validate(OrderTypeValueObject.From(value)).IsValid);
 
-    // The rule says what it expected; it sets no code of its own, so it keeps the code of Must.
+    // The custom rule names itself and says what it expected, like the other custom rules of the library.
     [Fact]
     public void Validate_WithAnUnknownDirection_ReportsTheClosedList()
     {
         ValidationFailure failure = Assert.Single(_validator.Validate(OrderTypeValueObject.From("UP")).Errors);
 
-        Assert.Equal("PredicateValidator", failure.ErrorCode);
+        Assert.Equal("OrderTypeValidator", failure.ErrorCode);
         Assert.Equal("Value must be one of ASC, DESC", failure.ErrorMessage);
     }
 

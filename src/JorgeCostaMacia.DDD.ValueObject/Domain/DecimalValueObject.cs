@@ -102,7 +102,7 @@ public record DecimalValueObject : IValueObject
     /// thousands separator: .NET would drop it wherever it sits, so <c>"12,50"</c> would come out as 1250.
     /// </summary>
     protected static decimal Convert(string value)
-        => Convert(decimal.Parse(value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture));
+        => Convert(decimal.Parse(TextInput.Trim(value), NumberStyles.Float, CultureInfo.InvariantCulture));
 
     /// <summary>
     /// Converts an integer to a decimal value.
@@ -110,9 +110,14 @@ public record DecimalValueObject : IValueObject
     protected static decimal Convert(int value) => Convert((decimal)value);
 
     /// <summary>
-    /// Converts a float to a decimal value.
+    /// Converts a float to a decimal value through its shortest round-trip text (<c>"R"</c>): the number as the float
+    /// is written, so <c>0.1f</c> gives <c>0.1</c>, never its binary error, and the result is the same on every target
+    /// framework. Throws <see cref="OverflowException"/> for NaN, an infinity or a value out of the decimal range.
     /// </summary>
-    protected static decimal Convert(float value) => Convert(System.Convert.ToDecimal(value));
+    protected static decimal Convert(float value)
+        => float.IsFinite(value)
+            ? Convert(value.ToString("R", CultureInfo.InvariantCulture))
+            : throw new OverflowException($"{value} is not a finite number");
 
     /// <summary>
     /// Converts a boolean to a decimal value (true = 1, false = 0).
@@ -125,9 +130,16 @@ public record DecimalValueObject : IValueObject
     protected static decimal Convert(long value) => Convert((decimal)value);
 
     /// <summary>
-    /// Converts a double to a decimal value (may involve overflow).
+    /// Converts a double to a decimal value through its shortest round-trip text (<c>"R"</c>): the number as the
+    /// double is written, so <c>0.1</c> gives <c>0.1</c>, never <c>0.1000000000000000055511151231</c>, and the result
+    /// is the same on every target framework (<see cref="System.Convert.ToDecimal(double)"/> rounds to 15 digits on
+    /// .NET 10 and gives the exact binary value on .NET 11). Throws <see cref="OverflowException"/> for NaN, an
+    /// infinity or a value out of the decimal range.
     /// </summary>
-    protected static decimal Convert(double value) => Convert(System.Convert.ToDecimal(value));
+    protected static decimal Convert(double value)
+        => double.IsFinite(value)
+            ? Convert(value.ToString("R", CultureInfo.InvariantCulture))
+            : throw new OverflowException($"{value} is not a finite number");
 
     /// <summary>Implicitly converts the value object to its underlying <see cref="decimal"/> value.</summary>
     /// <param name="valueObject">The value object to convert.</param>

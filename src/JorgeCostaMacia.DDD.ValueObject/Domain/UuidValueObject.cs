@@ -97,7 +97,7 @@ public record UuidValueObject : IValueObject
     /// <summary>
     /// Converts a string to a GUID value.
     /// </summary>
-    protected static Guid Convert(string value) => Convert(new Guid(value.Trim()));
+    protected static Guid Convert(string value) => Convert(new Guid(TextInput.Trim(value)));
 
     /// <summary>Implicitly converts the value object to its underlying <see cref="Guid"/> value.</summary>
     /// <param name="valueObject">The value object to convert.</param>

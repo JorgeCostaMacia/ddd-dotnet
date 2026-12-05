@@ -32,6 +32,15 @@ public sealed class JsonValueObjectValidatorTests
     public void Validate_WithInvalidJson_Fails(string value)
         => Assert.False(_validator.Validate(JsonValueObject.From(value)).IsValid);
 
+    // A lone surrogate cannot be written as UTF-8, so the parser never sees it: it is a failure, not a crash.
+    [Fact]
+    public void Validate_WithALoneSurrogate_Fails()
+        => Assert.False(_validator.Validate(JsonValueObject.From("\"\uD800\"")).IsValid);
+
+    [Fact]
+    public void Create_WithALoneSurrogate_ThrowsJsonValueObjectValidationException()
+        => Assert.Throws<JsonValueObjectValidationException>(() => JsonValueObject.Create("\"\uD800\""));
+
     // No cascade: an empty value reports both what it is (empty) and what it is not (a JSON).
     [Fact]
     public void Validate_WithAnEmptyValue_ReportsBothRules()

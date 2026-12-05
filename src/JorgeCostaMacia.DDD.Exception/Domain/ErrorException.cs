@@ -88,7 +88,8 @@ public abstract class ErrorException : DomainException
     /// by joining the elements in the <paramref name="errors"/> list with a semicolon (;).</param>
     /// <param name="innerException">Inner exception, if any.</param>
     /// <param name="errors">List of error messages used to initialize the <see cref="Errors"/> property and format the
-    /// exception message.</param>
+    /// exception message. It is read once; a null list throws <see cref="ArgumentNullException"/>, and a null element
+    /// throws <see cref="ArgumentException"/>.</param>
     protected ErrorException(
         Guid? aggregateId,
         string? aggregateType,
@@ -98,9 +99,33 @@ public abstract class ErrorException : DomainException
         string? message,
         System.Exception? innerException,
         IEnumerable<string> errors
+    ) : this(
+        aggregateId,
+        aggregateType,
+        aggregateCode,
+        aggregateHttpCode,
+        aggregateOccurredAt,
+        message,
+        innerException,
+        Materialize(errors)
+    )
+    { }
+
+    /// <summary>
+    /// Applies the defaults and builds the message from the error list, which the public path has already read once.
+    /// </summary>
+    private ErrorException(
+        Guid? aggregateId,
+        string? aggregateType,
+        Guid? aggregateCode,
+        int? aggregateHttpCode,
+        DateTime? aggregateOccurredAt,
+        string? message,
+        System.Exception? innerException,
+        ImmutableList<string> errors
     ) : base(
         aggregateId,
-        aggregateType ?? ErrorExceptionDefaults.AGGREGATE_TYPE,
+        string.IsNullOrWhiteSpace(aggregateType) ? ErrorExceptionDefaults.AGGREGATE_TYPE : aggregateType,
         aggregateCode ?? ErrorExceptionDefaults.AGGREGATE_CODE,
         aggregateHttpCode ?? ErrorExceptionDefaults.AGGREGATE_HTTP_CODE,
         aggregateOccurredAt,
@@ -108,7 +133,25 @@ public abstract class ErrorException : DomainException
         innerException
     )
     {
-        Errors = errors.ToImmutableList();
+        Errors = errors;
+    }
+
+    /// <summary>
+    /// Reads <paramref name="errors"/> once into an immutable list, so a lazy or single-pass sequence gives the same
+    /// errors to the message and to <see cref="Errors"/>.
+    /// </summary>
+    /// <param name="errors">The error messages.</param>
+    /// <returns>The error messages as an immutable list.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="errors"/> is null.</exception>
+    /// <exception cref="ArgumentException">Thrown when an error message is null.</exception>
+    private static ImmutableList<string> Materialize(IEnumerable<string> errors)
+    {
+        ArgumentNullException.ThrowIfNull(errors);
+        ImmutableList<string> list = errors.ToImmutableList();
+
+        return list.Contains(null!)
+            ? throw new ArgumentException("An error message is null.", nameof(errors))
+            : list;
     }
 
     /// <summary>

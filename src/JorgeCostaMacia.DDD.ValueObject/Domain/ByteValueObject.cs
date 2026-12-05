@@ -108,7 +108,7 @@ public record ByteValueObject : IValueObject
     /// <param name="value">The Base64 string to convert.</param>
     /// <returns>The resulting byte array.</returns>
     /// <exception cref="FormatException">Thrown if the string is not a valid Base64 string.</exception>
-    protected static byte[] Convert(string value) => Convert(System.Convert.FromBase64String(value.Trim()));
+    protected static byte[] Convert(string value) => Convert(System.Convert.FromBase64String(TextInput.Trim(value)));
 
     /// <summary>Implicitly converts the value object to its underlying <see cref="byte"/>[] value.</summary>
     /// <remarks>

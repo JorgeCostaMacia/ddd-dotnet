@@ -106,7 +106,7 @@ public record FloatValueObject : IValueObject
     /// </summary>
     protected static float Convert(string value)
     {
-        float result = float.Parse(value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture);
+        float result = float.Parse(TextInput.Trim(value), NumberStyles.Float, CultureInfo.InvariantCulture);
 
         return float.IsInfinity(result)
             ? throw new OverflowException($"{value} is out of the float range")

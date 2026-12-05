@@ -90,7 +90,7 @@ public abstract class NotFoundException : DomainException
         System.Exception? innerException
     ) : base(
         aggregateId,
-        aggregateType ?? NotFoundExceptionDefaults.AGGREGATE_TYPE,
+        string.IsNullOrWhiteSpace(aggregateType) ? NotFoundExceptionDefaults.AGGREGATE_TYPE : aggregateType,
         aggregateCode ?? NotFoundExceptionDefaults.AGGREGATE_CODE,
         aggregateHttpCode ?? NotFoundExceptionDefaults.AGGREGATE_HTTP_CODE,
         aggregateOccurredAt,

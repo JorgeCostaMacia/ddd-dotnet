@@ -120,7 +120,7 @@ public record TimeValueObject : IValueObject
     /// Parses a string into a <see cref="TimeOnly"/> with the invariant culture, trimming whitespace first.
     /// </summary>
     protected static TimeOnly Convert(string value)
-        => Convert(TimeOnly.Parse(value.Trim(), CultureInfo.InvariantCulture));
+        => Convert(TimeOnly.Parse(TextInput.Trim(value), CultureInfo.InvariantCulture));
 
     /// <summary>Implicitly converts the value object to its underlying <see cref="TimeOnly"/> value.</summary>
     /// <param name="valueObject">The value object to convert.</param>

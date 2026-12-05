@@ -94,7 +94,8 @@ public abstract class ValidationException : DomainException
     /// </param>
     /// <param name="innerException">Inner exception, if any.</param>
     /// <param name="validations">List of validation failures used to initialize the <see cref="Validations"/> property
-    /// and format the exception message.</param>
+    /// and format the exception message. It is read once; a null list throws <see cref="ArgumentNullException"/>, and
+    /// a null failure throws <see cref="ArgumentException"/>.</param>
     protected ValidationException(
         Guid? aggregateId,
         string? aggregateType,
@@ -104,9 +105,34 @@ public abstract class ValidationException : DomainException
         string? message,
         System.Exception? innerException,
         IEnumerable<ValidationFailure> validations
+    ) : this(
+        aggregateId,
+        aggregateType,
+        aggregateCode,
+        aggregateHttpCode,
+        aggregateOccurredAt,
+        message,
+        innerException,
+        Materialize(validations)
+    )
+    { }
+
+    /// <summary>
+    /// Applies the defaults and builds the message from the failure list, which the public path has already read
+    /// once.
+    /// </summary>
+    private ValidationException(
+        Guid? aggregateId,
+        string? aggregateType,
+        Guid? aggregateCode,
+        int? aggregateHttpCode,
+        DateTime? aggregateOccurredAt,
+        string? message,
+        System.Exception? innerException,
+        ImmutableList<ValidationFailure> validations
     ) : base(
         aggregateId,
-        aggregateType ?? ValidationExceptionDefaults.AGGREGATE_TYPE,
+        string.IsNullOrWhiteSpace(aggregateType) ? ValidationExceptionDefaults.AGGREGATE_TYPE : aggregateType,
         aggregateCode ?? ValidationExceptionDefaults.AGGREGATE_CODE,
         aggregateHttpCode ?? ValidationExceptionDefaults.AGGREGATE_HTTP_CODE,
         aggregateOccurredAt,
@@ -114,7 +140,25 @@ public abstract class ValidationException : DomainException
         innerException
     )
     {
-        Validations = validations.ToImmutableList();
+        Validations = validations;
+    }
+
+    /// <summary>
+    /// Reads <paramref name="validations"/> once into an immutable list, so a lazy or single-pass sequence gives the
+    /// same failures to the message and to <see cref="Validations"/>.
+    /// </summary>
+    /// <param name="validations">The validation failures.</param>
+    /// <returns>The validation failures as an immutable list.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="validations"/> is null.</exception>
+    /// <exception cref="ArgumentException">Thrown when a validation failure is null.</exception>
+    private static ImmutableList<ValidationFailure> Materialize(IEnumerable<ValidationFailure> validations)
+    {
+        ArgumentNullException.ThrowIfNull(validations);
+        ImmutableList<ValidationFailure> list = validations.ToImmutableList();
+
+        return list.Contains(null!)
+            ? throw new ArgumentException("A validation failure is null.", nameof(validations))
+            : list;
     }
 
     /// <summary>

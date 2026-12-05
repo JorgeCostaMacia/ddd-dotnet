@@ -62,7 +62,8 @@ public abstract class DomainException : System.Exception
     public int AggregateHttpCode { get; init; }
 
     /// <summary>
-    /// Timestamp in UTC indicating when this exception instance occurred.
+    /// Timestamp indicating when this exception instance occurred: <see cref="DateTime.UtcNow"/> by default, or the
+    /// value that the caller gave, kept as given (not converted to UTC).
     /// </summary>
     public DateTime AggregateOccurredAt { get; init; }
 
@@ -74,7 +75,8 @@ public abstract class DomainException : System.Exception
     /// <param name="aggregateType">Full type name of the exception, typically the derived class name.</param>
     /// <param name="aggregateCode">Unique code representing the specific type of domain error.</param>
     /// <param name="aggregateHttpCode">HTTP status code associated with this error.</param>
-    /// <param name="aggregateOccurredAt">Timestamp in UTC indicating when the exception instance occurred.</param>
+    /// <param name="aggregateOccurredAt">Timestamp indicating when the exception instance occurred, kept as
+    /// given.</param>
     /// <param name="message">Optional exception message passed to the base <see cref="System.Exception"/>.</param>
     /// <param name="innerException">Inner exception, if any.</param>
     protected DomainException(
@@ -106,8 +108,9 @@ public abstract class DomainException : System.Exception
     /// <remarks>
     /// When <paramref name="aggregateId"/> is <c>null</c>, the generated <see cref="Guid"/> is
     /// computed once while building the formatted exception message and reused for the
-    /// <see cref="AggregateId"/> property, ensuring both always refer to the exact same identifier
-    /// rather than two independently generated values.
+    /// <see cref="AggregateId"/> property, so both refer to the same identifier when the exception is built, rather
+    /// than two independently generated values. An object initializer that sets <see cref="AggregateId"/> afterwards
+    /// does not change the message.
     /// </remarks>
     /// <param name="aggregateId">Optional unique identifier of this exception instance. <b>Generates a new GUID</b>
     /// using <see cref="Guid.CreateVersion7()"/> if null.</param>
@@ -135,8 +138,8 @@ public abstract class DomainException : System.Exception
         innerException
     )
     {
-        AggregateId = aggregateId ?? Guid.CreateVersion7();
-        AggregateType = aggregateType ?? DomainExceptionDefaults.AGGREGATE_TYPE;
+        AggregateId = aggregateId.Value;
+        AggregateType = TypeOrDefault(aggregateType);
         AggregateCode = aggregateCode ?? DomainExceptionDefaults.AGGREGATE_CODE;
         AggregateHttpCode = aggregateHttpCode ?? DomainExceptionDefaults.AGGREGATE_HTTP_CODE;
         AggregateOccurredAt = aggregateOccurredAt ?? DateTime.UtcNow;
@@ -156,10 +159,35 @@ public abstract class DomainException : System.Exception
         string? message
     )
     {
-        string type = (aggregateType ?? DomainExceptionDefaults.AGGREGATE_TYPE).Split('.').Last();
+        string type = ShortName(TypeOrDefault(aggregateType));
 
         return string.IsNullOrWhiteSpace(message)
             ? $"{aggregateId}/{type}"
             : $"{aggregateId}/{type} => {message.Trim()}";
+    }
+
+    /// <summary>
+    /// Gives <paramref name="aggregateType"/> when it has text, otherwise
+    /// <see cref="DomainExceptionDefaults.AGGREGATE_TYPE"/>.
+    /// </summary>
+    /// <param name="aggregateType">The aggregate type that the caller gave, or <see langword="null"/>.</param>
+    /// <returns>The aggregate type to keep.</returns>
+    private static string TypeOrDefault(string? aggregateType)
+        => string.IsNullOrWhiteSpace(aggregateType) ? DomainExceptionDefaults.AGGREGATE_TYPE : aggregateType;
+
+    /// <summary>
+    /// Gives the short name of a type name, as <c>Type.Name</c> does: the generic arguments of a
+    /// <c>Type.FullName</c> are dropped, then the namespace and the declaring type of a nested type, so
+    /// <c>Shop.Errors+OrderNotFound</c> gives <c>OrderNotFound</c> and <c>Shop.NotFound`1[[...]]</c> gives
+    /// <c>NotFound`1</c>.
+    /// </summary>
+    /// <param name="aggregateType">The aggregate type.</param>
+    /// <returns>The short name of the type.</returns>
+    private static string ShortName(string aggregateType)
+    {
+        int generic = aggregateType.IndexOf('[');
+        string name = generic < 0 ? aggregateType : aggregateType[..generic];
+
+        return name[(name.LastIndexOfAny(new char[] { '.', '+' }) + 1)..];
     }
 }

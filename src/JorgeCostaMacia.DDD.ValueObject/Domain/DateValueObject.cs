@@ -111,7 +111,7 @@ public record DateValueObject : IValueObject
     /// Parses a string into a <see cref="DateOnly"/> with the invariant culture, trimming whitespace first.
     /// </summary>
     protected static DateOnly Convert(string value)
-        => Convert(DateOnly.Parse(value.Trim(), CultureInfo.InvariantCulture));
+        => Convert(DateOnly.Parse(TextInput.Trim(value), CultureInfo.InvariantCulture));
 
     /// <summary>Implicitly converts the value object to its underlying <see cref="DateOnly"/> value.</summary>
     /// <param name="valueObject">The value object to convert.</param>

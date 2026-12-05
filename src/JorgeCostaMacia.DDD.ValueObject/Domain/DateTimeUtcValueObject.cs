@@ -131,10 +131,11 @@ public record DateTimeUtcValueObject : DateTimeValueObject
     protected static new DateTime Convert(string valueDate, string valueTime)
     {
         DateOnly date = DateOnly.FromDateTime(
-            DateTimeOffset.Parse(valueDate.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal)
+            DateTimeOffset
+                .Parse(TextInput.Trim(valueDate), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal)
                 .DateTime);
         DateTimeOffset time = DateTimeOffset.Parse(
-            valueTime.Trim(),
+            TextInput.Trim(valueTime),
             CultureInfo.InvariantCulture,
             DateTimeStyles.AssumeUniversal);
 
@@ -166,12 +167,18 @@ public record DateTimeUtcValueObject : DateTimeValueObject
     }
 
     /// <summary>
-    /// Parses a trimmed string in the invariant culture with <see cref="DateTimeStyles.AdjustToUniversal"/>: a value
-    /// with a zone gives the same instant in UTC, and a value without one keeps its clock time, with
-    /// <see cref="DateTimeKind.Unspecified"/>.
+    /// Parses a trimmed string in the invariant culture through <see cref="DateTimeOffset"/> with
+    /// <see cref="DateTimeStyles.AssumeUniversal"/>: a value with a zone gives the same instant in UTC, and a value
+    /// without one is taken as UTC with its clock time. A time without a date takes the current UTC date, never the
+    /// date of the server.
     /// </summary>
     private static DateTime Parse(string value)
-        => DateTime.Parse(value.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal);
+        => DateTimeOffset
+            .Parse(
+                TextInput.Trim(value),
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal)
+            .UtcDateTime;
 
     /// <summary>
     /// Returns the daylight-saving delta of <paramref name="fromTimeZone"/> applicable to <paramref name="value"/>

@@ -65,9 +65,16 @@ public sealed class PageNumberValueObjectTests
     public void Within_OnTheLastPage_LeavesItAlone()
         => Assert.Equal(7, PageNumberValueObject.From(7).Within(7));
 
-    // It chooses between two numbers the caller already has, rather than producing one, so there is
-    // no empty case for it to decide: no pages bounds to no pages, as Pages(0) also says.
-    [Fact]
-    public void Within_OnFewerThanOnePage_IsThatCount()
-        => Assert.Equal(0, PageNumberValueObject.From(2).Within(0));
+    // With no pages the result is still a page number that the validator accepts: the first page, which skips
+    // nothing, so an empty source reads as page 1 of 0.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Within_OnFewerThanOnePage_IsTheFirstPage(int pages)
+    {
+        int page = PageNumberValueObject.From(2).Within(pages);
+
+        Assert.Equal(1, page);
+        Assert.Equal(1, PageNumberValueObject.Create(page).Value);
+    }
 }

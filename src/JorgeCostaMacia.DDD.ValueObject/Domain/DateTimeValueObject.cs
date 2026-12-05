@@ -10,7 +10,9 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <para>
 /// This class serves as the base for domain Value Objects based on time points (e.g., CreatedAt, EventDate).
 /// It <b>preserves the supplied value's <see cref="DateTimeKind"/> as-is</b> — it does not convert the timezone.
-/// Use <see cref="DateTimeUtcValueObject"/> when you need a UTC guarantee.
+/// Use <see cref="DateTimeUtcValueObject"/> when you need a UTC guarantee. Equality follows
+/// <see cref="DateTime.Equals(DateTime)"/>, which ignores the kind: a value that a database reads back with another
+/// kind is still equal to itself.
 /// </para>
 /// <para>
 /// It exposes a constructor and four factories: the constructor hydrates (raw assignment for ORMs and
@@ -138,7 +140,7 @@ public record DateTimeValueObject : IValueObject
     /// </summary>
     private static DateTime Parse(string value)
     {
-        string text = value.Trim();
+        string text = TextInput.Trim(value);
         DateTime wallClock = DateTimeOffset
             .Parse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal)
             .DateTime;

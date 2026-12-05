@@ -116,4 +116,13 @@ public sealed class ByteValueObjectTests
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
         => Assert.Equal(new byte[] { 1, 2 }, ByteValueObject.CreateOrNull(new byte[] { 1, 2 })!.Value);
+
+    // A null array is not a value: Create rejects it, while an empty array is valid.
+    [Fact]
+    public void Create_WithANullArray_ThrowsByteValueObjectValidationException()
+        => Assert.Throws<ByteValueObjectValidationException>(() => ByteValueObject.Create(null!));
+
+    [Fact]
+    public void Create_WithAnEmptyArray_KeepsIt()
+        => Assert.Empty(ByteValueObject.Create(Array.Empty<byte>()).Value);
 }

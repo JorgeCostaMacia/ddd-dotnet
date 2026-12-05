@@ -101,7 +101,7 @@ public record LongValueObject : IValueObject
     /// <c>"5.9"</c> throws <see cref="FormatException"/>.
     /// </summary>
     protected static long Convert(string value)
-        => Convert(decimal.Parse(value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture));
+        => Convert(decimal.Parse(TextInput.Trim(value), NumberStyles.Float, CultureInfo.InvariantCulture));
 
     /// <summary>Converts an integer to a long value (widening; exact).</summary>
     protected static long Convert(int value) => value;

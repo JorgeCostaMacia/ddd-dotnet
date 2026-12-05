@@ -63,7 +63,7 @@ public class JsonValueObjectValidator : AbstractValidator<JsonValueObject>
 
             return true;
         }
-        catch (JsonException)
+        catch (System.Exception e) when (e is JsonException or ArgumentException)
         {
             return false;
         }

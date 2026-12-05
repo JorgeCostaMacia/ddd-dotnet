@@ -35,6 +35,12 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 ///     <item><description>
 ///         <b>Email Format Check:</b> Ensures the string parses as one email address and is exactly that address.
 ///     </description></item>
+///     <item><description>
+///         <b>The limits of the standard,</b> which <see cref="MailAddress"/> does not check: at most 254
+///         characters, a local part of at most 64 that does not end in a dot (unless quoted), and a domain that is
+///         an IP literal or labels of 1 to 63 letters (any script), digits and hyphens, with no hyphen at either end
+///         and no dot at the end.
+///     </description></item>
 /// </list>
 /// </remarks>
 public class EmailValueObjectValidator : AbstractValidator<EmailValueObject>
@@ -54,6 +60,74 @@ public class EmailValueObjectValidator : AbstractValidator<EmailValueObject>
             .Must(v => MailAddress.TryCreate(v, out MailAddress? address) && address.Address == v)
             .WithErrorCode("EmailValidator")
             .WithMessage("{PropertyName} must be an email");
+
+        RuleFor(v => v.Value)
+            .Must(v => v is null || v.Length <= 254)
+            .WithErrorCode("EmailLengthValidator")
+            .WithMessage("{PropertyName} must have at most 254 characters");
+
+        RuleFor(v => v.Value)
+            .Must(HasAValidLocalPart)
+            .WithErrorCode("EmailLocalPartValidator")
+            .WithMessage("{PropertyName} must have a local part of at most 64 characters that does not end in a dot");
+
+        RuleFor(v => v.Value)
+            .Must(HasAValidDomain)
+            .WithErrorCode("EmailDomainValidator")
+            .WithMessage(
+                "{PropertyName} must have a domain of labels made of letters, digits and hyphens, with no hyphen at "
+                + "either end of a label and no dot at the end");
+    }
+
+    /// <summary>
+    /// Checks the local part (the text before the last <c>@</c>): at most 64 characters, and, unless it is quoted,
+    /// no dot at the end. A value without an <c>@</c> passes: the email rule reports it.
+    /// </summary>
+    /// <param name="value">The address to check.</param>
+    /// <returns><see langword="true"/> when the local part is valid or absent.</returns>
+    private static bool HasAValidLocalPart(string? value)
+    {
+        int at = value?.LastIndexOf('@') ?? -1;
+
+        if (at < 0)
+        {
+            return true;
+        }
+
+        string local = value![..at];
+
+        return local.Length <= 64 && (local.StartsWith('"') || !local.EndsWith('.'));
+    }
+
+    /// <summary>
+    /// Checks the domain (the text after the last <c>@</c>): an IP literal in brackets passes; otherwise no dot at
+    /// the end, and each label has 1 to 63 letters (any script), digits or hyphens, with no hyphen at either end.
+    /// A value without an <c>@</c> passes: the email rule reports it.
+    /// </summary>
+    /// <param name="value">The address to check.</param>
+    /// <returns><see langword="true"/> when the domain is valid or absent.</returns>
+    private static bool HasAValidDomain(string? value)
+    {
+        int at = value?.LastIndexOf('@') ?? -1;
+
+        if (at < 0)
+        {
+            return true;
+        }
+
+        string domain = value![(at + 1)..];
+
+        if (domain.StartsWith('[') && domain.EndsWith(']'))
+        {
+            return true;
+        }
+
+        return domain
+            .Split('.')
+            .All(label => label.Length is > 0 and <= 63
+                && !label.StartsWith('-')
+                && !label.EndsWith('-')
+                && label.All(c => char.IsLetterOrDigit(c) || c == '-'));
     }
 
     /// <summary>
