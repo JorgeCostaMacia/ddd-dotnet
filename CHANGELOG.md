@@ -2,6 +2,56 @@
 
 Every released version, newest first. Each entry starts with what a consumer of these packages has to do, when there is something, then lists every change that reaches them. Changes to the docs, CI, tests or build alone are not listed. Up to 11.2.4, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [12.0.0](https://github.com/JorgeCostaMacia/ddd-dotnet/compare/v11.2.4...v12.0.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* give the DateTimeUtc, Double and Long validation exceptions UUIDv7 codes
+* compare ByteValueObject by its content, and write its ToString in Base64
+* read a DateTime string without the server's time zone
+* remove the DateTime Convert of int, float and decimal, which read the number as ticks
+* reject NaN and infinity in Float and Double, and throw when a conversion overflows
+* check the length, the local part and the domain labels of an email address
+* compare a URI value object by the whole normalized URI, and reject an empty URI
+* throw ArgumentNullException for a null text in every Convert(string), and reject a null byte array
+* let PageNumberValueObject.Within give at least the first page
+* report the error code OrderTypeValidator in OrderTypeValueObjectValidator
+* reject an email with an IP literal
+* write ToString of the numbers in the invariant culture, and of DateTime in ISO 8601
+
+### Fixed
+
+* accept the combining marks of an email domain in Devanagari, Tamil or Bengali ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* check the length, the local part and the domain labels of an email address ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* combine a date string and a time string with an offset into one moment in DateTimeUtc ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* compare a URI value object by the whole normalized URI, and reject an empty URI ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* compare ByteValueObject by its content, and write its ToString in Base64 ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* convert a decimal to the nearest double or float, the same on .NET 10 and .NET 11 ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* convert a double or a float to a decimal as it is written, the same on .NET 10 and .NET 11 ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* convert every DateTimeUtc overload to UTC, and combine a date and a time exact to the tick ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* count the pages of PageSize without an overflow, and throw when an offset does not fit ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* give a validation failure for a lone surrogate in a JSON value object ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* give an empty text for ToString of a String, Byte or Uri value object hydrated with null ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* give the DateTimeUtc, Double and Long validation exceptions UUIDv7 codes ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* keep the default type for an empty type, and show the short type name in the exception message ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* leave blank errors out of the message of an ErrorException ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* let PageNumberValueObject.Within give at least the first page ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* let the DateTime upper bound include the whole last day ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* move a time in a gap by the length of the gap, so a gap where two Linux rules meet no longer throws ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* read a DateTime string without the server's time zone ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* read the errors and failures of an exception once, and reject a null element ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* reject a null event in AddEvents, and add none of the events ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* reject an email with an IP literal ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* reject NaN and infinity in Float and Double, and throw when a conversion overflows ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* remove the DateTime Convert of int, float and decimal, which read the number as ticks ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* report the error code OrderTypeValidator in OrderTypeValueObjectValidator ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* take the UTC date for a time without a date in DateTimeUtcValueObject ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* throw ArgumentNullException for a null text in every Convert(string), and reject a null byte array ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* treat a whitespace message as no message in DomainException, ErrorException and ValidationException ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* turn a null list into an empty one in the full constructors of ErrorException and ValidationException ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+* write ToString of the numbers in the invariant culture, and of DateTime in ISO 8601 ([a9e207e](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/a9e207ed373c2e52c40177b57ac5ffc050992293))
+
 ## 11.2.0
 
 `JorgeCostaMacia.DDD.ValueObject` adds `TimeValueObject`, a time of day without a date over `TimeOnly`, the pair of `DateValueObject`, with `TimeValueObjectValidator` and `TimeValueObjectValidationException`. It is a local wall-clock time: keep the time zone in another field when the domain needs one, and use `DateTimeUtcValueObject` for a moment in time. Its validator accepts every time of day, midnight included. It prints as ISO 8601 (`08:30:00`) in any culture.
