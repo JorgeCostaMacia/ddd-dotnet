@@ -31,7 +31,7 @@ public sealed class JsonValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(JsonValueObject.FromOrNull("{}"));
+        => Assert.Equal("{}", JsonValueObject.FromOrNull("  {}  ")!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -39,7 +39,7 @@ public sealed class JsonValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(JsonValueObject.CreateOrNull("{}"));
+        => Assert.Equal("{}", JsonValueObject.CreateOrNull("  {}  ")!.Value);
 
     // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
     [Fact]

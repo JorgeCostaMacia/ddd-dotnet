@@ -13,7 +13,7 @@ Part of the `JorgeCostaMacia.*` family, alongside [quartz-dotnet](https://github
 
 ## Requirements
 
-The **.NET 10** or **.NET 11** SDK.
+A project on **.NET 10** or **.NET 11**. To build this repository, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Packages
 
@@ -27,11 +27,11 @@ The **.NET 10** or **.NET 11** SDK.
 
 ## Documentation
 
-[docs/](docs) explains each part: [value objects](docs/value-objects.md), [validation](docs/validation.md), [aggregates, entities and events](docs/aggregates.md) and [exceptions](docs/exceptions.md). [samples/Shop](samples/Shop) uses every package together in an `Orders` module that builds and runs.
+[docs/](docs) explains each part: [value objects](docs/value-objects.md), [validation](docs/validation.md), [aggregates, entities and events](docs/aggregates.md) and [exceptions](docs/exceptions.md), with code blocks for each package.
 
 ## Upgrading
 
-What each version asks of you, when it asks anything, and what it changes are in [CHANGELOG.md](CHANGELOG.md). Every merge to `main` also publishes a prerelease, `X.Y.Z-dev.<run>`, to try a change before its release; depend only on the stable versions.
+What each version asks of you, when it asks anything, and what it changes are in [CHANGELOG.md](CHANGELOG.md). Every run on `main` that makes no release also publishes a prerelease, `X.Y.Z-dev.<run>`, to try a change before its release; depend only on the stable versions. The runs go one at a time: after quick merges, only the last one publishes, and its prerelease has the changes of the ones before.
 
 ## Contact
 

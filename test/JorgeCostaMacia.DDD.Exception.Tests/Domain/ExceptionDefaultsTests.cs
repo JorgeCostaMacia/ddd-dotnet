@@ -1,22 +1,40 @@
+using System.Reflection;
 using JorgeCostaMacia.DDD.Exception.Domain;
 
 namespace JorgeCostaMacia.DDD.Exception.Tests.Domain;
 
-// Cross-cutting invariants of the *Defaults classes (one distinct default code per exception type, etc.).
+// Cross-cutting invariants of the *Defaults classes (one distinct default code per exception type, etc.). The classes
+// are found by reflection, so a new exception with its own defaults class is checked without a change here.
 public sealed class ExceptionDefaultsTests
 {
-    [Fact]
-    public void AggregateCode_AcrossEveryDefaultsClass_IsDistinct()
-    {
-        Guid[] codes = new Guid[]
-        {
-            DomainExceptionDefaults.AGGREGATE_CODE,
-            ErrorExceptionDefaults.AGGREGATE_CODE,
-            ExistExceptionDefaults.AGGREGATE_CODE,
-            NotFoundExceptionDefaults.AGGREGATE_CODE,
-            ValidationExceptionDefaults.AGGREGATE_CODE,
-        };
+    private static readonly Type[] _defaults = typeof(DomainException).Assembly
+        .GetExportedTypes()
+        .Where(t => t.Name.EndsWith("ExceptionDefaults", StringComparison.Ordinal))
+        .ToArray();
 
+    private static T Read<T>(Type defaults, string name)
+        => (T)defaults.GetProperty(name, BindingFlags.Public | BindingFlags.Static)!.GetValue(null)!;
+
+    [Fact]
+    public void DefaultsClasses_OnePerExceptionType_AreAllFound()
+    {
+        Type[] exceptions = typeof(DomainException).Assembly
+            .GetExportedTypes()
+            .Where(t => typeof(DomainException).IsAssignableFrom(t))
+            .ToArray();
+
+        Assert.Equal(5, exceptions.Length);
+        Assert.Equal(
+            exceptions.Select(t => $"{t.Name}Defaults").Order(StringComparer.Ordinal),
+            _defaults.Select(t => t.Name).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void AggregateCode_AcrossEveryDefaultsClass_IsDistinctAndVersion7()
+    {
+        Guid[] codes = _defaults.Select(t => Read<Guid>(t, "AGGREGATE_CODE")).ToArray();
+
+        Assert.All(codes, code => Assert.Equal(7, code.Version));
         Assert.Equal(codes.Length, codes.Distinct().Count());
     }
 
@@ -32,11 +50,11 @@ public sealed class ExceptionDefaultsTests
 
     [Fact]
     public void AggregateType_OnEveryDefaultsClass_EqualsTheBaseTypeFullName()
-    {
-        Assert.Equal(typeof(DomainException).FullName, DomainExceptionDefaults.AGGREGATE_TYPE);
-        Assert.Equal(typeof(ErrorException).FullName, ErrorExceptionDefaults.AGGREGATE_TYPE);
-        Assert.Equal(typeof(ExistException).FullName, ExistExceptionDefaults.AGGREGATE_TYPE);
-        Assert.Equal(typeof(NotFoundException).FullName, NotFoundExceptionDefaults.AGGREGATE_TYPE);
-        Assert.Equal(typeof(ValidationException).FullName, ValidationExceptionDefaults.AGGREGATE_TYPE);
-    }
+        => Assert.All(_defaults, defaults =>
+        {
+            Type exception = typeof(DomainException).Assembly
+                .GetType(defaults.FullName![..^"Defaults".Length], throwOnError: true)!;
+
+            Assert.Equal(exception.FullName, Read<string>(defaults, "AGGREGATE_TYPE"));
+        });
 }

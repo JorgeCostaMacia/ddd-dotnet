@@ -31,7 +31,7 @@ public sealed class PageSizeValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(PageSizeValueObject.FromOrNull(10));
+        => Assert.Equal(10, PageSizeValueObject.FromOrNull(10)!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -39,7 +39,7 @@ public sealed class PageSizeValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(PageSizeValueObject.CreateOrNull(10));
+        => Assert.Equal(10, PageSizeValueObject.CreateOrNull(10)!.Value);
 
     // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
     [Fact]
@@ -101,5 +101,29 @@ public sealed class PageSizeValueObjectTests
         PageSizeValueObject size = PageSizeValueObject.From(10);
 
         Assert.Equal(20, size.Offset(size.Pages(21)));
+    }
+
+    // The division never adds to the count first, so the largest count does not overflow.
+    [Fact]
+    public void Pages_OnTheLargestCount_DoesNotOverflow()
+    {
+        Assert.Equal(214748365, PageSizeValueObject.From(10).Pages(int.MaxValue));
+        Assert.Equal(int.MaxValue, PageSizeValueObject.From(1).Pages(int.MaxValue));
+    }
+
+    [Fact]
+    public void Offset_PastTheIntRange_Throws()
+        => Assert.Throws<OverflowException>(() => PageSizeValueObject.From(10).Offset(int.MaxValue));
+
+    // A page bounded with Within first is never past the count, so its offset always fits.
+    [Fact]
+    public void Offset_OfAPageBoundedWithWithin_DoesNotThrow()
+    {
+        PageSizeValueObject size = PageSizeValueObject.From(10);
+        PageNumberValueObject page = PageNumberValueObject.From(int.MaxValue);
+
+        int pages = size.Pages(int.MaxValue);
+
+        Assert.Equal(2147483640, size.Offset(page.Within(pages)));
     }
 }

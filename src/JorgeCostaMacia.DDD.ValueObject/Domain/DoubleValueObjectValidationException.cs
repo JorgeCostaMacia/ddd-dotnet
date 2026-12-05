@@ -20,11 +20,12 @@ public class DoubleValueObjectValidationException : ValidationException
     /// Initializes a new instance of the <see cref="DoubleValueObjectValidationException"/> class with full context
     /// information.
     /// </summary>
-    /// <param name="aggregateId">The unique identifier of the aggregate that caused the exception.</param>
-    /// <param name="aggregateType">The type identifier of the aggregate (e.g., entity name).</param>
-    /// <param name="aggregateCode">A specific code identifying the exception type (often a unique GUID).</param>
+    /// <param name="aggregateId">The identifier of this occurrence of the exception.</param>
+    /// <param name="aggregateType">The full name of the exception type.</param>
+    /// <param name="aggregateCode">A specific code identifying the exception type (a UUIDv7).</param>
     /// <param name="aggregateHttpCode">The recommended HTTP status code for this exception type.</param>
-    /// <param name="aggregateOccurredAt">The UTC date and time the exception occurred.</param>
+    /// <param name="aggregateOccurredAt">The date and time the exception occurred, kept as given (not converted to
+    /// UTC).</param>
     /// <param name="message">A user-friendly description of the error.</param>
     /// <param name="innerException">The exception that is the cause of the current exception, or null.</param>
     /// <param name="validations">A list of specific validation failures associated with the constraint
@@ -54,14 +55,14 @@ public class DoubleValueObjectValidationException : ValidationException
     /// Forwarding constructor with nullable metadata; used by derived value-object exceptions to set their own code and
     /// type.
     /// </summary>
-    /// <param name="aggregateId">The unique identifier of the aggregate that caused the exception, or null to
-    /// auto-generate one.</param>
-    /// <param name="aggregateType">The type identifier of the aggregate, or null to use the default.</param>
+    /// <param name="aggregateId">The identifier of this occurrence of the exception, or null to generate a UUIDv7.
+    /// </param>
+    /// <param name="aggregateType">The full name of the exception type, or null to use the default.</param>
     /// <param name="aggregateCode">A specific code identifying the exception type, or null to use the default.</param>
     /// <param name="aggregateHttpCode">The recommended HTTP status code for this exception type, or null to use the
     /// default.</param>
-    /// <param name="aggregateOccurredAt">The UTC date and time the exception occurred, or null to use the current
-    /// time.</param>
+    /// <param name="aggregateOccurredAt">The date and time the exception occurred, kept as given, or null to use
+    /// <see cref="DateTime.UtcNow"/>.</param>
     /// <param name="message">A user-friendly description of the error, or null to build one from the
     /// validations.</param>
     /// <param name="innerException">The exception that is the cause of the current exception, or null.</param>
@@ -99,7 +100,7 @@ public class DoubleValueObjectValidationException : ValidationException
     ) : base(
         null,
         typeof(DoubleValueObjectValidationException).FullName ?? typeof(DoubleValueObjectValidationException).Name,
-        new Guid("f1b59bf1-2f0f-7072-a50f-4ad6e0d6eeca"),
+        new Guid("01a24356-b497-7c45-a967-15664ebf0d4b"),
         null,
         null,
         null,

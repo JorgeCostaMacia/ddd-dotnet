@@ -10,12 +10,13 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <remarks>
 /// <para>
 /// This class serves as the base for domain Value Objects based on 64-bit integer logic (e.g., large IDs, counters).
-/// It exposes the three-verb creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes a constructor and four factories: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(long)"/> converts (materializes, unvalidated) and
 /// <see cref="Create(long)"/> fabricates validated (nothing invalid escapes it).
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="long"/>). The protected <c>Convert</c>
+/// The factories take the type's natural primitive (<see cref="long"/>). The protected <c>Convert</c>
 /// family carries the conversion logic from other primitive types (a fractional part is rejected, never truncated), so
 /// Value
 /// Objects deriving from this one in consuming contexts can reuse and redefine it.
@@ -100,7 +101,7 @@ public record LongValueObject : IValueObject
     /// <c>"5.9"</c> throws <see cref="FormatException"/>.
     /// </summary>
     protected static long Convert(string value)
-        => Convert(decimal.Parse(value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture));
+        => Convert(decimal.Parse(TextInput.Trim(value), NumberStyles.Float, CultureInfo.InvariantCulture));
 
     /// <summary>Converts an integer to a long value (widening; exact).</summary>
     protected static long Convert(int value) => value;
@@ -146,8 +147,10 @@ public record LongValueObject : IValueObject
     public static implicit operator long(LongValueObject valueObject) => valueObject.Value;
 
     /// <summary>
-    /// Returns the string representation of the encapsulated long value.
+    /// Returns the string representation of the encapsulated long value, in the invariant culture: the same text
+    /// whatever the culture of the thread. To format the value for display, use
+    /// <c>Value.ToString(format, culture)</c>.
     /// </summary>
-    /// <returns>The internal value (<see cref="Value"/>) as a string.</returns>
-    public sealed override string ToString() => Value.ToString();
+    /// <returns>The internal value (<see cref="Value"/>) as a culture-invariant string.</returns>
+    public sealed override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }

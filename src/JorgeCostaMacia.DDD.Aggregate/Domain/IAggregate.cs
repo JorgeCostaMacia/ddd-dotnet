@@ -38,9 +38,9 @@ public interface IAggregate
     /// of captured events.
     /// </summary>
     /// <remarks>
-    /// This method is typically called by the persistence mechanism or the command handler
-    /// after successfully processing a command, ensuring events are persisted and then
-    /// published exactly once.
+    /// Each event is returned once. Pull the events after the aggregate is saved, then publish them. If the publish
+    /// fails, the events are no longer in the aggregate: add them again, or keep them in an outbox in the same
+    /// transaction as the save.
     /// </remarks>
     /// <returns>A collection of <see cref="IDomainEvent"/> messages that occurred.</returns>
     IEnumerable<IDomainEvent> PullEvents();

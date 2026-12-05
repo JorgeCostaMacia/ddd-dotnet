@@ -24,23 +24,39 @@ using JorgeCostaMacia.DDD.DomainEvent.Domain;
 internal sealed class Order : Aggregate
 {
     public Guid Id { get; init; }
+
+    public OrderReference Reference { get; init; }
+
+    public OrderPlacedAt PlacedAt { get; init; }
+
+    // ... the constructor, From, Create and Validate
 }
 
-order.AddEvent(new OrderPlaced(order.Id));
+internal sealed class PlaceOrder
+{
+    public void Handle(Order order)
+    {
+        order.AddEvent(new OrderPlacedEvent(
+            order.Id,
+            order.Reference,
+            order.PlacedAt));
 
-// after a successful save: the pending events, once
-IEnumerable<IDomainEvent> events = order.PullEvents();
+        // ... save the order, then: the pending events, once
+        IEnumerable<IDomainEvent> events = order.PullEvents();
+    }
+}
 ```
+
+`Order`, its value objects and `OrderPlacedEvent` are the example of [Aggregates, entities and events](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/aggregates.md).
 
 ## Documentation
 
 - [Aggregates, entities and events](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/aggregates.md): the root, `From` and `Create`, and when to pull the events.
 - [Validation](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/validation.md): the aggregate's validator, which composes the validators of its parts.
-- [samples/Shop](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/samples/Shop): an application with an `Orders` module that uses every package together.
 
 ## Requirements
 
-The **.NET 10** or **.NET 11** SDK.
+A project on **.NET 10** or **.NET 11**.
 
 Depends on [JorgeCostaMacia.DDD.DomainEvent](https://www.nuget.org/packages/JorgeCostaMacia.DDD.DomainEvent/).
 

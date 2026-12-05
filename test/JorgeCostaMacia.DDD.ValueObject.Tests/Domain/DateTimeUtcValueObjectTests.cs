@@ -1,3 +1,4 @@
+using System.Globalization;
 using JorgeCostaMacia.DDD.ValueObject.Domain;
 
 namespace JorgeCostaMacia.DDD.ValueObject.Tests.Domain;
@@ -24,11 +25,15 @@ public sealed class DateTimeUtcValueObjectTests
     }
 
     // A Local value knows its instant, so it is converted rather than relabelled: tagging 10:00 (+02:00) as UTC
-    // would move it two hours. On a UTC host both give the same result; this is what keeps any other host right.
+    // would move it two hours. On a UTC host both give the same result, so the test cannot fail there and says so
+    // as a skip instead of a pass.
     [Fact]
     public void From_WithALocalValue_ConvertsItToTheSameUtcInstant()
     {
         DateTime local = new DateTime(2026, 6, 29, 12, 0, 0, DateTimeKind.Local);
+        Assert.SkipWhen(
+            TimeZoneInfo.Local.GetUtcOffset(local) == TimeSpan.Zero,
+            "The local zone of this host is UTC on this date, so converting and relabelling give the same value.");
 
         DateTimeUtcValueObject valueObject = DateTimeUtcValueObject.From(local);
 
@@ -79,19 +84,141 @@ public sealed class DateTimeUtcValueObjectTests
     [Fact]
     public void Convert_FromATimeInTheDaylightGap_ConvertsToUtcWithoutThrowing()
     {
-        TimeZoneInfo madrid = TimeZoneInfo.FindSystemTimeZoneById("Europe/Madrid");
+        // The IANA id needs ICU on Windows; the Windows id works under NLS too.
+        TimeZoneInfo madrid = TimeZoneInfo.FindSystemTimeZoneById(
+            OperatingSystem.IsWindows() ? "Romance Standard Time" : "Europe/Madrid");
         DateTime gap = new DateTime(2026, 3, 29, 2, 30, 0);   // Spain springs forward 02:00 -> 03:00 on 2026-03-29
 
         Assert.True(madrid.IsInvalidTime(gap));   // sanity: this local time does not exist
 
         DateTime result = TestUtc.ConvertToUtc(gap, madrid);   // must not throw
 
+        // Shifted forward one hour to 03:30 (+02:00), which is 01:30 UTC.
+        Assert.Equal(new DateTime(2026, 3, 29, 1, 30, 0, DateTimeKind.Utc), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    // On Linux the rules of America/Indiana/Winamac meet on 2007-03-11, and the earlier one has no daylight delta. The
+    // gap (CST, UTC-6, to EDT, UTC-4) is moved by its length, read with the offset before it, not by a delta of zero,
+    // which threw.
+    [Fact]
+    public void Convert_FromAGapWhereTwoRulesMeet_ConvertsToUtcWithoutThrowing()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Rules that meet on one date come from the Linux zone data.");
+        TimeZoneInfo winamac = TimeZoneInfo.FindSystemTimeZoneById("America/Indiana/Winamac");
+        DateTime gap = new DateTime(2007, 3, 11, 2, 30, 0);
+        Assert.True(winamac.IsInvalidTime(gap));   // sanity: this local time does not exist
+
+        DateTime result = TestUtc.ConvertToUtc(gap, winamac);
+
+        Assert.Equal(new DateTime(2007, 3, 11, 8, 30, 0, DateTimeKind.Utc), result);
+    }
+
+    // A time without a date takes the current UTC date, never the date of the server.
+    [Fact]
+    public void Convert_FromATimeWithoutADate_TakesTheUtcDate()
+    {
+        DateTime before = DateTime.UtcNow.Date;
+
+        DateTime result = TestUtc.Convert("10:15");
+
+        Assert.InRange(result.Date, before, DateTime.UtcNow.Date);
+        Assert.Equal(new TimeSpan(10, 15, 0), result.TimeOfDay);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    // The string rule of the UTC base: a zone gives the same instant in UTC, no zone is taken as UTC. The time zone
+    // of the machine never takes part.
+    [Fact]
+    public void Convert_FromAStringWithAnOffset_GivesTheSameInstantInUtc()
+    {
+        DateTime result = TestUtc.Convert("2026-03-15T10:00:00+05:00");
+
+        Assert.Equal(new DateTime(2026, 3, 15, 5, 0, 0), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    [Fact]
+    public void Convert_FromAStringInUtc_KeepsIt()
+    {
+        DateTime result = TestUtc.Convert("2026-03-15T10:00:00Z");
+
+        Assert.Equal(new DateTime(2026, 3, 15, 10, 0, 0), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    [Fact]
+    public void Convert_FromAStringWithoutAZone_TakesItAsUtc()
+    {
+        DateTime result = TestUtc.Convert("2026-03-15T10:00:00");
+
+        Assert.Equal(new DateTime(2026, 3, 15, 10, 0, 0), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    [Fact]
+    public void Convert_FromDateAndTimeStrings_GivesUtc()
+    {
+        DateTime result = TestUtc.Convert("2026-03-15", "10:00:00+05:00");
+
+        Assert.Equal(new DateTime(2026, 3, 15, 5, 0, 0), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    // The date and the time are one moment in the zone of the time, so the UTC instant can fall on another day.
+    [Theory]
+    [InlineData("2026-03-15", "02:00:00+05:00", "2026-03-14T21:00:00")]
+    [InlineData("2026-03-15", "22:00:00-03:00", "2026-03-16T01:00:00")]
+    [InlineData("2026-03-15", "10:00:00Z", "2026-03-15T10:00:00")]
+    [InlineData("2026-03-15", "10:00:00", "2026-03-15T10:00:00")]
+    public void Convert_FromDateAndTimeStrings_CrossesMidnightWithTheOffset(
+        string date,
+        string time,
+        string expected
+    )
+    {
+        DateTime result = TestUtc.Convert(date, time);
+
+        Assert.Equal(DateTime.Parse(expected, CultureInfo.InvariantCulture), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    // The time of day is taken whole, to the tick, and an unspecified date is taken as UTC.
+    [Fact]
+    public void Convert_FromDateAndTime_KeepsTheTicksAndGivesUtc()
+    {
+        DateTime date = new DateTime(2026, 3, 15);
+        DateTime time = new DateTime(2001, 1, 1, 14, 30, 45).AddTicks(1234567);
+
+        DateTime result = TestUtc.Convert(date, time);
+
+        Assert.Equal(new DateTime(2026, 3, 15, 14, 30, 45).AddTicks(1234567), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
+    [Fact]
+    public void Convert_FromDateOnlyAndTimeOnly_GivesUtc()
+    {
+        DateTime result = TestUtc.Convert(new DateOnly(2026, 3, 15), new TimeOnly(14, 30, 45));
+
+        Assert.Equal(new DateTime(2026, 3, 15, 14, 30, 45), result);
         Assert.Equal(DateTimeKind.Utc, result.Kind);
     }
 
     public record TestUtc : DateTimeUtcValueObject
     {
         public TestUtc(DateTime value) : base(value) { }
+
+        public static new DateTime Convert(string value) => DateTimeUtcValueObject.Convert(value);
+
+        public static new DateTime Convert(string valueDate, string valueTime)
+            => DateTimeUtcValueObject.Convert(valueDate, valueTime);
+
+        public static new DateTime Convert(DateTime valueDate, DateTime valueTime)
+            => DateTimeUtcValueObject.Convert(valueDate, valueTime);
+
+        public static new DateTime Convert(DateOnly valueDate, TimeOnly valueTime)
+            => DateTimeUtcValueObject.Convert(valueDate, valueTime);
 
         public static DateTime ConvertToUtc(
             DateTime value,
@@ -111,7 +238,9 @@ public sealed class DateTimeUtcValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(DateTimeUtcValueObject.FromOrNull(new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)));
+        => Assert.Equal(
+            new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+            DateTimeUtcValueObject.FromOrNull(new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -119,7 +248,9 @@ public sealed class DateTimeUtcValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(DateTimeUtcValueObject.CreateOrNull(new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)));
+        => Assert.Equal(
+            new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+            DateTimeUtcValueObject.CreateOrNull(new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))!.Value);
 
     // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
     [Fact]

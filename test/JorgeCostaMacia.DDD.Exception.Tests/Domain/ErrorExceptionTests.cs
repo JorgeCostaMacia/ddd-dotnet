@@ -117,6 +117,18 @@ public sealed class ErrorExceptionTests
         Assert.Equal(new string[] { "a", "b" }, exception.Errors.ToArray());
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Message_WithAMessageWithoutText_JoinsTheErrors(string message)
+    {
+        TestErrorException exception = new TestErrorException(
+            new string[] { "a", "b" },
+            message);
+
+        Assert.Equal($"{exception.AggregateId}/ErrorException => a; b", exception.Message);
+    }
+
     [Fact]
     public void Errors_WhenTheSourceListGrowsAfterwards_AreIsolatedFromIt()
     {

@@ -8,7 +8,7 @@ Every `feat` and every breaking change starts with an OpenSpec change (`/create-
 
 ## Layout
 
-- `src/JorgeCostaMacia.DDD.<Package>/` — one package per folder. `test/JorgeCostaMacia.DDD.<Package>.Tests/` — its tests, mirroring the package's folders (`Domain/`); the convention tests over a whole assembly (the factory surface, `ToString`, the validation exception shapes) sit at the suite's root. `DomainEvent` and `Entity` are marker interfaces with nothing to test. `docs/` — how to use the packages, one page per topic (the API that the package READMEs link to). `samples/Shop/` — a console app whose `Orders` module uses every package; it is in the solution, so the build compiles it and checks its format, and it is never packed. `assets/` — icons + social preview.
+- `src/JorgeCostaMacia.DDD.<Package>/` — one package per folder. `test/JorgeCostaMacia.DDD.<Package>.Tests/` — its tests, mirroring the package's folders (`Domain/`); the convention tests over a whole assembly (the factory surface, `ToString`, the validation exception shapes, each validator raises its own exception, the UUIDv7 codes) sit at the suite's root. `DomainEvent` and `Entity` are marker interfaces with nothing to test. `docs/` — how to use the packages, one page per topic (the API that the package READMEs link to), with the examples as code blocks. `assets/` — icons + social preview.
 - **3-tier `Directory.Build.props`**: **root** (repo identity — Authors / Company / Copyright / Repository — + the single lockstep `VersionPrefix`; TFMs `net10.0;net11.0`; ImplicitUsings, Nullable, AnalysisLevel, EnforceCodeStyleInBuild, TreatWarningsAsErrors, the NuGet audit; `IsPackable` false by default) → **`src/`** (`IsPackable` true, package-output: icon / readme / license, SourceLink, symbols, `GenerateDocumentationFile`, pack of LICENSE/COPYRIGHT/icon/README) → **`test/`** (test settings). Each `src` csproj declares **only** `Description` / `PackageTags` and its references; everything else is inherited from the props (don't restate it).
 - **Namespaces** are `JorgeCostaMacia.DDD.<Package>.Domain`: the assembly name gives the root, the folder the rest, and the analyzers keep them matched. Inside them, `Exception` is also the namespace `JorgeCostaMacia.DDD.Exception`, so the BCL type is written `System.Exception`.
 
@@ -24,7 +24,7 @@ Every `feat` and every breaking change starts with an OpenSpec change (`/create-
 
 [docs/value-objects.md](docs/value-objects.md) is the contract of the value objects: the four factories (`From`, `FromOrNull`, `Create`, `CreateOrNull`), `Convert`, and what each base validator checks. A contract test (`ValueObjectCreationSurfaceTests`) scans the assembly by reflection and fails if a value object misses a factory. The nine bases that derive from another base (`EmailValueObject : StringValueObject`, `PageSizeValueObject : IntValueObject`, `DateTimeUtcValueObject : DateTimeValueObject`, …) declare all four with **`static new`**, because a static factory that returns the derived type cannot be inherited; `CS0109` would report a `new` that hides nothing, and the build carries zero warnings.
 
-A change to the public API changes, in the same pull request, the page of `docs/` that describes it, the package README when its example uses it, and `samples/Shop` when the sample uses it. The sample builds in CI, so an API change that breaks it fails the build.
+A change to the public API changes, in the same pull request, the page of `docs/` that describes it and its code blocks, and the package README when its example uses it.
 
 ## Inter-package dependencies
 
@@ -42,7 +42,7 @@ Third-party package versions are centralized in **`Directory.Packages.props`** (
 
 The workflows call the reusable ones of [github-workflows](https://github.com/JorgeCostaMacia/github-workflows) (`@v4`). `pull-request.yml` checks every pull request to `main` and to `release/<major>.x`: `github-pull-request` (a Conventional Commit title) and `dotnet-build-nuget` (the explicit-types and collection-expression greps, build, the `dotnet format` check, test, pack — no publish). `release.yml` runs on each push to `main` and to `release/<major>.x`: `github-release-please` keeps the release pull request up to date, then `dotnet-build-nuget` builds again and the `publish` job pushes the `nuget` artifact to nuget.org with Trusted Publishing (`NuGet/login`, OIDC). A merge that makes no release publishes the prerelease `X.Y.Z-dev.<run>`; the merge of the release pull request creates the tag `vX.Y.Z` and its GitHub Release, and publishes `X.Y.Z`. The publish job stays here because the nuget.org policy names this repo's `release.yml`. It runs in the **`nuget` environment**: it accepts only `main` and `release/*.x`, each publish shows under Deployments, and the nuget.org Trusted Publishing policy names it, so a token minted outside it cannot publish. Merging is the approval to publish: the environment asks for no second one.
 
-The actions that `release.yml` uses directly (`actions/download-artifact`, `NuGet/login`) are pinned by commit SHA, with the version as a comment, and the repository setting requires it. `.github/dependabot.yml` proposes the updates of the actions (`ci(deps)`) and of `Directory.Packages.props` (`fix(deps)`, which reaches consumers, so it makes a release) to `main`, with a 3-day wait, like the package age of `build-dotnet`.
+The actions that `release.yml` uses directly (`actions/download-artifact`, `NuGet/login`) are pinned by commit SHA, with the version as a comment, and the repository setting requires it. `.github/dependabot.yml` proposes the updates of the actions (`ci(deps)`) and of `Directory.Packages.props` (`fix(deps)`, which reaches consumers, so it makes a release) to `main`, with a 3-day wait, like the package age of `build-dotnet`. A major of FluentValidation is ignored: it changes the base of every validator that consumers write, so it comes by hand, as a breaking change.
 
 ## Branching & releases — git-workflow
 
@@ -89,8 +89,7 @@ Not relevant to this repo (skip): `efcore-dotnet` / `efcore-postgres-dotnet` (th
 dotnet format ddd-dotnet.slnx                  # apply .editorconfig (using order, whitespace) — run before committing
 dotnet build  ddd-dotnet.slnx -c Release
 dotnet test   ddd-dotnet.slnx -c Release       # MTP v2 via global.json, once per target (needs the .NET 11 SDK and the .NET 10 runtime); --logger is VSTest-only (MTP0001)
-dotnet pack   ddd-dotnet.slnx -c Release        # packs all packable; tests and samples are IsPackable=false
-dotnet run    --project samples/Shop --framework net10.0   # runs the sample
+dotnet pack   ddd-dotnet.slnx -c Release        # packs all packable; tests are IsPackable=false
 ```
 
 The tests need nothing external.

@@ -49,7 +49,7 @@ public sealed class GroupByValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(GroupByValueObject.FromOrNull("name"));
+        => Assert.Equal("NAME", GroupByValueObject.FromOrNull("  name  ")!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -57,7 +57,7 @@ public sealed class GroupByValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(GroupByValueObject.CreateOrNull("name"));
+        => Assert.Equal("NAME", GroupByValueObject.CreateOrNull("  name  ")!.Value);
 
     // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
     [Fact]

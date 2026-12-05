@@ -90,7 +90,7 @@ public abstract class ExistException : DomainException
         System.Exception? innerException
     ) : base(
         aggregateId,
-        aggregateType ?? ExistExceptionDefaults.AGGREGATE_TYPE,
+        string.IsNullOrWhiteSpace(aggregateType) ? ExistExceptionDefaults.AGGREGATE_TYPE : aggregateType,
         aggregateCode ?? ExistExceptionDefaults.AGGREGATE_CODE,
         aggregateHttpCode ?? ExistExceptionDefaults.AGGREGATE_HTTP_CODE,
         aggregateOccurredAt,

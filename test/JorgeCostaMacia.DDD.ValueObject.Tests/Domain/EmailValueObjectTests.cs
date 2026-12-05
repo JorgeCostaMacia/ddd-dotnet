@@ -27,7 +27,7 @@ public sealed class EmailValueObjectTests
     [Fact]
     public void Create_OnEmpty_ReportsAllFailuresInOneException()
     {
-        // Empty violates both rules (NotEmpty + EmailAddress) — one exception, the complete failure list.
+        // Empty violates both rules (NotEmpty + EmailValidator) — one exception, the complete failure list.
         EmailValueObjectValidationException exception =
             Assert.Throws<EmailValueObjectValidationException>(() => EmailValueObject.Create(""));
 

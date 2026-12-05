@@ -26,16 +26,15 @@ internal sealed class Customer : IEntity
 }
 ```
 
-Two entities with the same identity are the same entity, whatever their other values. A value object, instead, is equal to another one by its value.
+Two entities with the same identity are the same entity, whatever their other values. `IEntity` has no members and no equality: the type that implements it compares by its identity itself. A value object, instead, is equal to another one by its value.
 
 ## Documentation
 
 - [Aggregates, entities and events](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/aggregates.md): entities, aggregate roots and their events.
-- [samples/Shop](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/samples/Shop): an application with an `Orders` module that uses every package together.
 
 ## Requirements
 
-The **.NET 10** or **.NET 11** SDK.
+A project on **.NET 10** or **.NET 11**.
 
 ## About
 

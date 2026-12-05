@@ -27,7 +27,7 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 ///         <b>Minimum Date:</b> The date must be later than January 1st, 1900.
 ///     </description></item>
 ///     <item><description>
-///         <b>Maximum Date:</b> The date must be less than or equal to 100 years from the current UTC date.
+///         <b>Maximum Date:</b> The date must fall on or before the day 100 years from the current UTC date.
 ///     </description></item>
 /// </list>
 /// </remarks>

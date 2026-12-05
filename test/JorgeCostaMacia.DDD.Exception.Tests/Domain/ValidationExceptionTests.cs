@@ -116,6 +116,25 @@ public sealed class ValidationExceptionTests
             exception.Message);
     }
 
+    // A message with no text is no message: the failures describe the exception instead.
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Message_WithAnEmptyOrWhitespaceMessage_JoinsTheFailures(string message)
+    {
+        ValidationFailure[] failures = new ValidationFailure[]
+        {
+            new ValidationFailure("Name", "is required"),
+            new ValidationFailure("Age", "must be positive"),
+        };
+
+        TestValidationException exception = new TestValidationException(failures, message);
+
+        Assert.Equal(
+            $"{exception.AggregateId}/ValidationException => Name: is required; Age: must be positive",
+            exception.Message);
+    }
+
     [Fact]
     public void Message_WithNoValidations_OmitsTheArrow()
     {

@@ -1,4 +1,5 @@
 using FluentValidation;
+using FluentValidation.Results;
 using JorgeCostaMacia.DDD.ValueObject.Domain;
 
 namespace JorgeCostaMacia.DDD.ValueObject.Tests.Domain;
@@ -21,6 +22,16 @@ public sealed class OrderTypeValueObjectValidatorTests
     [InlineData("ASCENDING")]
     public void Validate_WithAnythingButAscOrDesc_Fails(string value)
         => Assert.False(_validator.Validate(OrderTypeValueObject.From(value)).IsValid);
+
+    // The custom rule names itself and says what it expected, like the other custom rules of the library.
+    [Fact]
+    public void Validate_WithAnUnknownDirection_ReportsTheClosedList()
+    {
+        ValidationFailure failure = Assert.Single(_validator.Validate(OrderTypeValueObject.From("UP")).Errors);
+
+        Assert.Equal("OrderTypeValidator", failure.ErrorCode);
+        Assert.Equal("Value must be one of ASC, DESC", failure.ErrorMessage);
+    }
 
     [Fact]
     public void ValidateAndThrow_WithAnUnknownDirection_ThrowsTheTypedException()

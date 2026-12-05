@@ -53,7 +53,7 @@ public sealed class OrderTypeValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(OrderTypeValueObject.FromOrNull("ASC"));
+        => Assert.Equal("ASC", OrderTypeValueObject.FromOrNull("  asc  ")!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -61,7 +61,7 @@ public sealed class OrderTypeValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(OrderTypeValueObject.CreateOrNull("ASC"));
+        => Assert.Equal("ASC", OrderTypeValueObject.CreateOrNull("  asc  ")!.Value);
 
     // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
     [Fact]

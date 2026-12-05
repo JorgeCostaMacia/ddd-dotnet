@@ -33,6 +33,10 @@ public class UriValueObjectValidator : AbstractValidator<UriValueObject>
     {
         RuleFor(v => v.Value)
             .NotNull();
+
+        RuleFor(v => v.Value.OriginalString)
+            .NotEmpty()
+            .When(v => v.Value is not null);
     }
 
     /// <summary>

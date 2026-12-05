@@ -7,12 +7,13 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This class inherits from <see cref="IntValueObject"/> and redefines the three-verb creation surface
+/// This class inherits from <see cref="IntValueObject"/> and redefines the constructor and the four factories
 /// for its own type: the constructor hydrates (ORMs, deserializers), <see cref="From(int)"/> converts
 /// (materializes, unvalidated) and <see cref="Create(int)"/> fabricates validated.
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="int"/>) and convert through the inherited
+/// The factories take the type's natural primitive (<see cref="int"/>) and convert through the inherited
 /// <c>Convert</c> family. The positivity constraint is enforced by <see cref="PageNumberValueObjectValidator"/>.
 /// </para>
 /// </remarks>
@@ -86,8 +87,9 @@ public record PageNumberValueObject : IntValueObject
     /// type, which is why it is a method and not a factory.
     /// </remarks>
     /// <param name="pages">See <see cref="PageSizeValueObject.Pages(int)"/>.</param>
-    /// <returns>This page, or the last one that exists when this reached past it.</returns>
-    public int Within(int pages) => Math.Min(Value, pages);
+    /// <returns>This page, or the last one that exists when this reached past it; the first page when there are no
+    /// pages, so the result is always a valid page number.</returns>
+    public int Within(int pages) => Math.Max(Math.Min(Value, pages), 1);
 
     /// <summary>Runs this value object through its own validator, throwing when a rule fails.</summary>
     private void Validate() => PageNumberValueObjectValidator.Create().ValidateAndThrow(this);

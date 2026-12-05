@@ -31,7 +31,8 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 ///         <b>Minimum Date:</b> The date must be later than midnight on January 1st, 1900.
 ///     </description></item>
 ///     <item><description>
-///         <b>Maximum Date:</b> The date must be less than or equal to 100 years from the current UTC date.
+///         <b>Maximum Date:</b> The date must fall on or before the day 100 years from the current UTC date; the
+///         whole of that last day counts, as in <see cref="DateValueObjectValidator"/>.
 ///     </description></item>
 /// </list>
 /// </remarks>
@@ -46,7 +47,7 @@ public class DateTimeValueObjectValidator : AbstractValidator<DateTimeValueObjec
         RuleFor(v => v.Value)
             .NotEmpty()
             .GreaterThan(new DateTime(1900, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc))
-            .LessThanOrEqualTo(DateTime.UtcNow.Date.AddYears(100));
+            .LessThan(DateTime.UtcNow.Date.AddYears(100).AddDays(1));
     }
 
     /// <summary>

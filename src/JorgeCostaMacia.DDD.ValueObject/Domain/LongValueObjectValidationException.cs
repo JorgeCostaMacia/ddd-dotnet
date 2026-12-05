@@ -20,11 +20,12 @@ public class LongValueObjectValidationException : ValidationException
     /// Initializes a new instance of the <see cref="LongValueObjectValidationException"/> class with full context
     /// information.
     /// </summary>
-    /// <param name="aggregateId">The unique identifier of the aggregate that caused the exception.</param>
-    /// <param name="aggregateType">The type identifier of the aggregate (e.g., entity name).</param>
-    /// <param name="aggregateCode">A specific code identifying the exception type (often a unique GUID).</param>
+    /// <param name="aggregateId">The identifier of this occurrence of the exception.</param>
+    /// <param name="aggregateType">The full name of the exception type.</param>
+    /// <param name="aggregateCode">A specific code identifying the exception type (a UUIDv7).</param>
     /// <param name="aggregateHttpCode">The recommended HTTP status code for this exception type.</param>
-    /// <param name="aggregateOccurredAt">The UTC date and time the exception occurred.</param>
+    /// <param name="aggregateOccurredAt">The date and time the exception occurred, kept as given (not converted to
+    /// UTC).</param>
     /// <param name="message">A user-friendly description of the error.</param>
     /// <param name="innerException">The exception that is the cause of the current exception, or null.</param>
     /// <param name="validations">A list of specific validation failures associated with the constraint
@@ -54,14 +55,14 @@ public class LongValueObjectValidationException : ValidationException
     /// Forwarding constructor with nullable metadata; used by derived value-object exceptions to set their own code and
     /// type.
     /// </summary>
-    /// <param name="aggregateId">The unique identifier of the aggregate that caused the exception, or null to
-    /// auto-generate one.</param>
-    /// <param name="aggregateType">The type identifier of the aggregate, or null to use the default.</param>
+    /// <param name="aggregateId">The identifier of this occurrence of the exception, or null to generate a UUIDv7.
+    /// </param>
+    /// <param name="aggregateType">The full name of the exception type, or null to use the default.</param>
     /// <param name="aggregateCode">A specific code identifying the exception type, or null to use the default.</param>
     /// <param name="aggregateHttpCode">The recommended HTTP status code for this exception type, or null to use the
     /// default.</param>
-    /// <param name="aggregateOccurredAt">The UTC date and time the exception occurred, or null to use the current
-    /// time.</param>
+    /// <param name="aggregateOccurredAt">The date and time the exception occurred, kept as given, or null to use
+    /// <see cref="DateTime.UtcNow"/>.</param>
     /// <param name="message">A user-friendly description of the error, or null to build one from the
     /// validations.</param>
     /// <param name="innerException">The exception that is the cause of the current exception, or null.</param>
@@ -99,7 +100,7 @@ public class LongValueObjectValidationException : ValidationException
     ) : base(
         null,
         typeof(LongValueObjectValidationException).FullName ?? typeof(LongValueObjectValidationException).Name,
-        new Guid("00a6307a-a9aa-7e5a-9f7f-4c223fa2c0c8"),
+        new Guid("01a24356-b4a7-7d35-b37d-d80e588a031d"),
         null,
         null,
         null,

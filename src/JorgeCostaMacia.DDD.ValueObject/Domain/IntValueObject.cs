@@ -10,12 +10,13 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <remarks>
 /// <para>
 /// This class serves as the base for domain Value Objects based on integer logic (e.g., ID, Count, Age).
-/// It exposes the three-verb creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes a constructor and four factories: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(int)"/> converts (materializes, unvalidated) and
 /// <see cref="Create(int)"/> fabricates validated (nothing invalid escapes it).
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="int"/>). The protected <c>Convert</c>
+/// The factories take the type's natural primitive (<see cref="int"/>). The protected <c>Convert</c>
 /// family carries the conversion logic from other primitive types (a fractional part is rejected, never truncated), so
 /// Value
 /// Objects deriving from this one in consuming contexts can reuse and redefine it.
@@ -102,7 +103,7 @@ public record IntValueObject : IValueObject
     /// <c>"5.9"</c> throws <see cref="FormatException"/>.
     /// </summary>
     protected static int Convert(string value)
-        => Convert(decimal.Parse(value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture));
+        => Convert(decimal.Parse(TextInput.Trim(value), NumberStyles.Float, CultureInfo.InvariantCulture));
 
     /// <summary>
     /// Converts a float to an integer. Throws <see cref="FormatException"/> if it has a fractional part (or is NaN) and
@@ -152,8 +153,10 @@ public record IntValueObject : IValueObject
     public static implicit operator int(IntValueObject valueObject) => valueObject.Value;
 
     /// <summary>
-    /// Returns the string representation of the encapsulated integer value.
+    /// Returns the string representation of the encapsulated integer value, in the invariant culture: the same text
+    /// whatever the culture of the thread. To format the value for display, use
+    /// <c>Value.ToString(format, culture)</c>.
     /// </summary>
-    /// <returns>The internal value (<see cref="Value"/>) as a string.</returns>
-    public sealed override string ToString() => Value.ToString();
+    /// <returns>The internal value (<see cref="Value"/>) as a culture-invariant string.</returns>
+    public sealed override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }

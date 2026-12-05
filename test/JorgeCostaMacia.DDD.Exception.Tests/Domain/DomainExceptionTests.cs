@@ -174,12 +174,12 @@ public sealed class DomainExceptionTests
     }
 
     [Fact]
-    public void Message_WhitespaceOnly_KeepsArrowWithEmptyTail()
+    public void Message_WhitespaceOnly_OmitsTheArrow()
     {
-        // Documents the current asymmetry: "" omits the arrow, but whitespace is not empty so a trailing "=> " remains.
+        // A whitespace-only message has no text, so it gets no " => ", as an empty one.
         TestDomainException exception = new TestDomainException("   ");
 
-        Assert.Equal($"{exception.AggregateId}/DomainException => ", exception.Message);
+        Assert.Equal($"{exception.AggregateId}/DomainException", exception.Message);
     }
 
     [Fact]

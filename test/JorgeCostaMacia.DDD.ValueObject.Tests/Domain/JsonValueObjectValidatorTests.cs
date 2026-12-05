@@ -32,6 +32,24 @@ public sealed class JsonValueObjectValidatorTests
     public void Validate_WithInvalidJson_Fails(string value)
         => Assert.False(_validator.Validate(JsonValueObject.From(value)).IsValid);
 
+    // JsonDocument reads at most 64 levels, so a deeper document is a failure.
+    [Theory]
+    [InlineData(64, true)]
+    [InlineData(65, false)]
+    public void Validate_AtTheDepthLimit_FollowsJsonDocument(int depth, bool valid)
+        => Assert.Equal(
+            valid,
+            _validator.Validate(JsonValueObject.From(new string('[', depth) + new string(']', depth))).IsValid);
+
+    // A lone surrogate cannot be written as UTF-8, so the parser never sees it: it is a failure, not a crash.
+    [Fact]
+    public void Validate_WithALoneSurrogate_Fails()
+        => Assert.False(_validator.Validate(JsonValueObject.From("\"\uD800\"")).IsValid);
+
+    [Fact]
+    public void Create_WithALoneSurrogate_ThrowsJsonValueObjectValidationException()
+        => Assert.Throws<JsonValueObjectValidationException>(() => JsonValueObject.Create("\"\uD800\""));
+
     // No cascade: an empty value reports both what it is (empty) and what it is not (a JSON).
     [Fact]
     public void Validate_WithAnEmptyValue_ReportsBothRules()
@@ -40,6 +58,16 @@ public sealed class JsonValueObjectValidatorTests
 
         Assert.Equal(2, result.Errors.Count);
         Assert.Contains(result.Errors, e => e.ErrorCode == "JsonValidator");
+    }
+
+    // The custom rule names itself and says what it expected.
+    [Fact]
+    public void Validate_WithNonJsonText_ReportsTheJsonRule()
+    {
+        ValidationFailure failure = Assert.Single(_validator.Validate(JsonValueObject.From("notjson")).Errors);
+
+        Assert.Equal("JsonValidator", failure.ErrorCode);
+        Assert.Equal("Value must be a JSON", failure.ErrorMessage);
     }
 
     [Fact]

@@ -9,12 +9,13 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <remarks>
 /// <para>
 /// This class serves as the base for all domain Value Objects based on text strings (e.g., Email, ClientName).
-/// It exposes the three-verb creation surface: the constructor hydrates (raw assignment for ORMs and
+/// It exposes a constructor and four factories: the constructor hydrates (raw assignment for ORMs and
 /// deserializers), <see cref="From(string)"/> converts (normalizes and materializes, unvalidated) and
 /// <see cref="Create(string)"/> fabricates validated (nothing invalid escapes it).
+/// <c>FromOrNull</c> and <c>CreateOrNull</c> do the same, and give <see langword="null"/> for a null input.
 /// </para>
 /// <para>
-/// Both factories take the type's natural primitive (<see cref="string"/>). The protected <c>Convert</c>
+/// The factories take the type's natural primitive (<see cref="string"/>). The protected <c>Convert</c>
 /// family carries the conversion/cleansing logic from other primitive types, so Value Objects deriving
 /// from this one in consuming contexts can reuse and redefine it.
 /// </para>
@@ -95,7 +96,7 @@ public record StringValueObject : IValueObject
     /// </summary>
     /// <param name="value">The string to convert.</param>
     /// <returns>The cleansed string.</returns>
-    protected static string Convert(string value) => value.Trim();
+    protected static string Convert(string value) => TextInput.Trim(value);
 
     /// <summary>
     /// Converts an integer to a string.
@@ -151,5 +152,5 @@ public record StringValueObject : IValueObject
     /// the bare value without repeating this method.
     /// </remarks>
     /// <returns>The internal value (<see cref="Value"/>).</returns>
-    public sealed override string ToString() => Value.ToString();
+    public sealed override string ToString() => Value ?? string.Empty;
 }

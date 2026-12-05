@@ -1,6 +1,6 @@
 # ddd-dotnet documentation
 
-How to use the `JorgeCostaMacia.DDD.*` packages. Each page explains one part, and [samples/Shop](../samples/Shop) shows all of them together in an application that builds and runs.
+How to use the `JorgeCostaMacia.DDD.*` packages. Each page explains one part, with code blocks taken from one example: an `Order` aggregate, its value objects, its validators and its exceptions.
 
 | Page | Read it to |
 | --- | --- |

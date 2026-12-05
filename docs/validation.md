@@ -1,6 +1,6 @@
 # Validation
 
-Every value object and every aggregate has its own FluentValidation validator, `<X>Validator`, and its own exception, `<X>ValidationException`. The validator holds all the rules of its type. The type runs it in `Create`, and nowhere else. [samples/Shop](../samples/Shop) has a validator for each of its value objects and one for the order.
+Every value object and every aggregate has its own FluentValidation validator, `<X>Validator`, and its own exception, `<X>ValidationException`. The validator holds all the rules of its type. The type runs it in `Create`, and nowhere else. An `Orders` module has a validator for each of its value objects and one for the order.
 
 ## The validator of a value object
 
@@ -31,21 +31,60 @@ internal sealed class OrderQuantityValidator : AbstractValidator<OrderQuantity>
 - **`RaiseValidationException` is not optional.** Without the override, FluentValidation throws its own `ValidationException`, which is not the `JorgeCostaMacia.DDD.Exception` one. Code that catches or filters the domain exceptions then misses it.
 - **Bounds are literals in the rule**, never a public constant.
 - **No `Cascade(CascadeMode.Stop)`.** Every rule runs, so one value can report two failures. Other validators include this one, so it must not decide where their chain stops.
-- **A new validator for each validation.** FluentValidation caches its compiled expressions, so to build a validator costs little. Never cache a validator with a bound on "now": the bound is read when the constructor runs, and a cached validator keeps the time it was built.
+- **A new validator for each validation.** FluentValidation caches its compiled expressions, so a validator with rules costs about a microsecond and a few KB of memory for each call. That does not matter next to a request or a database call. Never cache a validator with a bound on "now": the bound is read when the constructor runs, and a cached validator keeps the time it was built.
 
 ## The validator of an aggregate
 
-The aggregate's validator composes the validators of its parts with one `SetValidator` for each property, and then adds the aggregate's own rules across its fields. An optional part is selected with `!` and guarded with `When`:
+The aggregate's validator checks the fields that are not value objects, composes the validators of its parts with one `SetValidator` for each property, and then adds the aggregate's own rules across its fields. An optional part is selected with `!` and guarded with `When`:
 
 ```csharp
-RuleFor(v => v.Note!)
-    .SetValidator(note)
-    .When(v => v.Note is not null);
+internal sealed class OrderValidator : AbstractValidator<Order>
+{
+    public OrderValidator(
+        IValidator<OrderReference> reference,
+        IValidator<OrderCustomerEmail> customerEmail,
+        IValidator<OrderQuantity> quantity,
+        IValidator<OrderNote> note,
+        IValidator<OrderPlacedAt> placedAt)
+    {
+        RuleFor(v => v.Id)
+            .NotEmpty();
 
-RuleFor(v => v.Note)
-    .NotNull()
-    .When(v => v.Quantity.Value > 10)
-    .WithMessage("{PropertyName} must explain an order of more than 10 units");
+        RuleFor(v => v.Reference)
+            .SetValidator(reference);
+
+        RuleFor(v => v.CustomerEmail)
+            .SetValidator(customerEmail);
+
+        RuleFor(v => v.Quantity)
+            .SetValidator(quantity);
+
+        RuleFor(v => v.Note!)
+            .SetValidator(note)
+            .When(v => v.Note is not null);
+
+        RuleFor(v => v.PlacedAt)
+            .SetValidator(placedAt);
+
+        RuleFor(v => v.Note)
+            .NotNull()
+            .When(v => v.Quantity.Value > 10)
+            .WithMessage("{PropertyName} must explain an order of more than 10 units");
+    }
+
+    public static OrderValidator Create()
+        => new OrderValidator(
+            OrderReferenceValidator.Create(),
+            OrderCustomerEmailValidator.Create(),
+            OrderQuantityValidator.Create(),
+            OrderNoteValidator.Create(),
+            OrderPlacedAtValidator.Create());
+
+    protected override void RaiseValidationException(
+        ValidationContext<Order> context,
+        ValidationResult result
+    ) => throw new OrderValidationException(result.Errors);
+}
 ```
 
 One `ValidateAndThrow` in the aggregate's `Create` reports every failure in one exception, each one with its property path:
@@ -67,6 +106,12 @@ RuleFor(v => v.Value)
     .WithMessage("{PropertyName} must be an email");
 ```
 
+FluentValidation writes the message of a built-in rule in the language of `CultureInfo.CurrentUICulture`, so it can come in the language of the server. The messages of this library's own rules are in English. To fix the language of the built-in messages, set it once at startup:
+
+```csharp
+ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("en");
+```
+
 ## With a container
 
 The constructors are public, so an application that wants a validator from its container can register it and let the container compose it:
@@ -80,4 +125,6 @@ The packages register nothing themselves, and they do not depend on the DI abstr
 
 ## The validation exception
 
-`<X>ValidationException` derives the exception of its base type (`IntValueObjectValidationException` for an `IntValueObject`), or `ValidationException` for an aggregate. It carries the failure list as `Validations` and a fixed code of its own. [exceptions.md](exceptions.md) has the constructors and the code.
+`<X>ValidationException` derives the exception of its base type (`IntValueObjectValidationException` for a type that derives from `IntValueObject`), or `ValidationException` for an aggregate. It carries the failure list as `Validations` and a fixed code of its own. [exceptions.md](exceptions.md) has the constructors and the code.
+
+FluentValidation also has a `ValidationException`. A file with both `using FluentValidation;` and `using JorgeCostaMacia.DDD.Exception.Domain;` that names `ValidationException` does not compile (`CS0104`, an ambiguous reference): write the full name, or keep the exception in a file of its own.

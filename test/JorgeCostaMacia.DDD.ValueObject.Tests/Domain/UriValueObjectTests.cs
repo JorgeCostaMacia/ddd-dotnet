@@ -55,6 +55,38 @@ public sealed class UriValueObjectTests
     public void ToString_WithAnUnnormalizedUri_ShowsTheOriginalText()
         => Assert.Equal("https://EXAMPLE.com", UriValueObject.From(new Uri("https://EXAMPLE.com")).ToString());
 
+    // Equality is the whole normalized URI: the case of the scheme and host and the escaping do not count.
+    [Theory]
+    [InlineData("HTTPS://HOST/x", "https://host/x")]
+    [InlineData("https://host/%41", "https://host/A")]
+    [InlineData("relative/path", "relative/path")]
+    public void Equals_WithTheSameNormalizedUri_IsEqualWithTheSameHash(string first, string second)
+    {
+        UriValueObject a = UriValueObject.From(new Uri(first, UriKind.RelativeOrAbsolute));
+        UriValueObject b = UriValueObject.From(new Uri(second, UriKind.RelativeOrAbsolute));
+
+        Assert.Equal(a, b);
+        Assert.Equal(a.GetHashCode(), b.GetHashCode());
+    }
+
+    // Unlike Uri.Equals, the user information and the fragment count: they are another credential, another route.
+    [Theory]
+    [InlineData("https://alice:pw@host/x", "https://bob@host/x")]
+    [InlineData("https://host/app#/orders", "https://host/app#/users")]
+    [InlineData("https://host/x", "https://host/x#top")]
+    [InlineData("relative/a", "relative/b")]
+    public void Equals_WithAnotherUserOrFragment_IsNotEqual(string first, string second)
+        => Assert.NotEqual(
+            UriValueObject.From(new Uri(first, UriKind.RelativeOrAbsolute)),
+            UriValueObject.From(new Uri(second, UriKind.RelativeOrAbsolute)));
+
+    [Fact]
+    public void Equals_WithANullUri_EqualsOnlyANullUri()
+    {
+        Assert.Equal(new UriValueObject(null!), new UriValueObject(null!));
+        Assert.NotEqual(new UriValueObject(null!), UriValueObject.From(_uri));
+    }
+
     // The protected Convert family is the toolbox for derived VOs in consuming contexts —
     // exercised through a derived test type, like a real derived VO would.
     [Fact]
@@ -68,6 +100,39 @@ public sealed class UriValueObjectTests
     [Fact]
     public void Convert_FromInvalidString_Throws()
         => Assert.Throws<UriFormatException>(() => TestUri.Convert("http://"));
+
+    [Fact]
+    public void Equals_WithTheSameInstance_IsTrue()
+    {
+        UriValueObject value = UriValueObject.From(_uri);
+
+        Assert.True(value.Equals(value));
+    }
+
+    [Fact]
+    public void Equals_WithNull_IsFalse()
+        => Assert.False(UriValueObject.From(_uri).Equals((UriValueObject?)null));
+
+    // The same URI in a derived type is another value: equality includes the type.
+    [Fact]
+    public void Equals_WithADerivedTypeOfTheSameUri_IsFalse()
+    {
+        Assert.False(UriValueObject.From(_uri).Equals(new TestUri(_uri)));
+        Assert.False(new TestUri(_uri).Equals(UriValueObject.From(_uri)));
+    }
+
+    // An empty text is not a URI: .NET would build an empty relative URI from it.
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Convert_FromATextWithoutCharacters_Throws(string value)
+        => Assert.Throws<UriFormatException>(() => TestUri.Convert(value));
+
+    // An empty relative URI built in code reaches the validator, which rejects it.
+    [Fact]
+    public void Create_WithAnEmptyRelativeUri_ThrowsUriValueObjectValidationException()
+        => Assert.Throws<UriValueObjectValidationException>(
+            () => UriValueObject.Create(new Uri("", UriKind.Relative)));
 
     public sealed record TestUri : UriValueObject
     {
@@ -84,7 +149,7 @@ public sealed class UriValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(UriValueObject.FromOrNull(_uri));
+        => Assert.Equal(_uri, UriValueObject.FromOrNull(_uri)!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -92,7 +157,7 @@ public sealed class UriValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(UriValueObject.CreateOrNull(_uri));
+        => Assert.Equal(_uri, UriValueObject.CreateOrNull(_uri)!.Value);
 
     // The base has no invalid non-null URI to supply: a relative one is as valid as an absolute one.
     [Fact]

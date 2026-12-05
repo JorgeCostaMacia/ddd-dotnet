@@ -20,7 +20,10 @@ dotnet add package JorgeCostaMacia.DDD.DomainEvent
 ```csharp
 using JorgeCostaMacia.DDD.DomainEvent.Domain;
 
-internal sealed record OrderPlaced(Guid OrderId) : IDomainEvent;
+internal sealed record OrderPlacedEvent(
+    Guid OrderId,
+    string Reference,
+    DateTime PlacedAt) : IDomainEvent;
 ```
 
 A messaging library can extend the marker, so its own events fit an aggregate's event list and the domain still names no transport.
@@ -28,11 +31,10 @@ A messaging library can extend the marker, so its own events fit an aggregate's 
 ## Documentation
 
 - [Aggregates, entities and events](https://github.com/JorgeCostaMacia/ddd-dotnet/blob/main/docs/aggregates.md): how a root collects its events and when they are published.
-- [samples/Shop](https://github.com/JorgeCostaMacia/ddd-dotnet/tree/main/samples/Shop): an application with an `Orders` module that uses every package together.
 
 ## Requirements
 
-The **.NET 10** or **.NET 11** SDK.
+A project on **.NET 10** or **.NET 11**.
 
 ## About
 

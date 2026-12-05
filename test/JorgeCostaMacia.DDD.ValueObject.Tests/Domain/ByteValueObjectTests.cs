@@ -18,7 +18,7 @@ public sealed class ByteValueObjectTests
         Assert.Equal(data, ByteValueObject.From(data).Value);
     }
 
-    // The validator has no rules, so Create never throws.
+    // The only rule is not null, so an array passes.
     [Fact]
     public void Create_WithAByteArray_KeepsTheValue()
     {
@@ -34,9 +34,53 @@ public sealed class ByteValueObjectTests
         Assert.Equal(data, value);
     }
 
+    // ToString is Base64, the format that Convert(string) reads, so the text goes back to the same bytes.
     [Fact]
-    public void ToString_WithUtf8EncodedBytes_DecodesThemAsUtf8()
-        => Assert.Equal("hi", ByteValueObject.Create(new byte[] { 104, 105 }).ToString());
+    public void ToString_WithBytes_RoundTripsThroughConvert()
+    {
+        byte[] data = { 104, 105, 0, 255 };
+
+        string text = ByteValueObject.Create(data).ToString();
+
+        Assert.Equal("aGkA/w==", text);
+        Assert.Equal(data, TestByte.Convert(text));
+    }
+
+    // Equality is by content, not by the reference of the array.
+    [Fact]
+    public void Equals_WithTheSameContentInAnotherArray_IsEqualWithTheSameHash()
+    {
+        ByteValueObject first = ByteValueObject.From(new byte[] { 1, 2, 3 });
+        ByteValueObject second = ByteValueObject.From(new byte[] { 1, 2, 3 });
+
+        Assert.Equal(first, second);
+        Assert.True(first == second);
+        Assert.Equal(first.GetHashCode(), second.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_WithADifferentContent_IsNotEqual()
+    {
+        ByteValueObject first = ByteValueObject.From(new byte[] { 1, 2, 3 });
+        ByteValueObject second = ByteValueObject.From(new byte[] { 1, 2, 4 });
+
+        Assert.NotEqual(first, second);
+        Assert.True(first != second);
+    }
+
+    // A hydrated null array is not the same value as an empty one.
+    [Fact]
+    public void Equals_WithANullArray_EqualsOnlyANullArray()
+    {
+        Assert.NotEqual(new ByteValueObject(null!), ByteValueObject.From(Array.Empty<byte>()));
+        Assert.NotEqual(ByteValueObject.From(Array.Empty<byte>()), new ByteValueObject(null!));
+        Assert.Equal(new ByteValueObject(null!), new ByteValueObject(null!));
+    }
+
+    // The type is part of equality, as in any record: a derived value object is never equal to its base.
+    [Fact]
+    public void Equals_WithTheSameContentInADerivedType_IsNotEqual()
+        => Assert.NotEqual(ByteValueObject.From(new byte[] { 1 }), new TestByte(new byte[] { 1 }));
 
     // The protected Convert family is the toolbox for derived VOs in consuming contexts —
     // exercised through a derived test type, like a real derived VO would.
@@ -63,7 +107,7 @@ public sealed class ByteValueObjectTests
 
     [Fact]
     public void FromOrNull_WithAValue_MaterializesIt()
-        => Assert.NotNull(ByteValueObject.FromOrNull(new byte[] { 1, 2 }));
+        => Assert.Equal(new byte[] { 1, 2 }, ByteValueObject.FromOrNull(new byte[] { 1, 2 })!.Value);
 
     [Fact]
     public void CreateOrNull_WithNoValue_ShortCircuitsWithoutValidating()
@@ -71,5 +115,14 @@ public sealed class ByteValueObjectTests
 
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
-        => Assert.NotNull(ByteValueObject.CreateOrNull(new byte[] { 1, 2 }));
+        => Assert.Equal(new byte[] { 1, 2 }, ByteValueObject.CreateOrNull(new byte[] { 1, 2 })!.Value);
+
+    // A null array is not a value: Create rejects it, while an empty array is valid.
+    [Fact]
+    public void Create_WithANullArray_ThrowsByteValueObjectValidationException()
+        => Assert.Throws<ByteValueObjectValidationException>(() => ByteValueObject.Create(null!));
+
+    [Fact]
+    public void Create_WithAnEmptyArray_KeepsIt()
+        => Assert.Empty(ByteValueObject.Create(Array.Empty<byte>()).Value);
 }

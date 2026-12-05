@@ -30,6 +30,7 @@ public class OrderTypeValueObjectValidator : AbstractValidator<OrderTypeValueObj
         RuleFor(v => v.Value)
             .NotEmpty()
             .Must(_types.Contains)
+            .WithErrorCode("OrderTypeValidator")
             .WithMessage("{PropertyName} must be one of " + string.Join(", ", _types));
     }
 
