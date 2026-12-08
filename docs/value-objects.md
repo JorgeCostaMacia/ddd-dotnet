@@ -87,7 +87,7 @@ Each base has a `protected static Convert` that takes the input to the base's re
 
 - **A value object never pulls a value into range.** A value out of range is the caller's mistake, and `Create` throws the typed exception.
 - **No `Default` and no public `Max`.** A default is the caller's policy, and a public bound invites code to clamp against it. The bound is a literal in the validator.
-- **A base rejects only what is not of its type, and most bases check nothing.** The policy (not empty, a range, a format, a closed list) goes in the validator of your own type.
+- **The primitive bases check little or nothing, and the bases with a meaning (a date, an email, a page) check that meaning.** The table below lists every check. Any further policy (not empty, a range, a format, a closed list) goes in the validator of your own type.
 
 ## The bases
 
