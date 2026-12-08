@@ -9,61 +9,20 @@ public sealed class DateValueObjectTests
     public void Create_WithACalendarDate_KeepsIt()
         => Assert.Equal(new DateOnly(2026, 3, 15), DateValueObject.Create(new DateOnly(2026, 3, 15)).Value);
 
-    // The floor is strict, as in the DateTime validator: 1900-01-01 is a sentinel other systems write, the day
-    // after it is the first real date.
-    [Fact]
-    public void Create_OnTheDayAfterTheFloor_AcceptsIt()
-        => Assert.Equal(new DateOnly(1900, 1, 2), DateValueObject.Create(new DateOnly(1900, 1, 2)).Value);
-
-    // The test reads the clock before the validator does, so a midnight in between only moves the ceiling further
-    // away: the ceiling of the test is never after the validator's.
-    [Fact]
-    public void Create_OnTheCeiling_AcceptsIt()
-    {
-        DateOnly ceiling = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(100);
-
-        Assert.Equal(ceiling, DateValueObject.Create(ceiling).Value);
-    }
+    // The base carries no range: the zeros other systems write and the open-end sentinel are values of the type.
+    [Theory]
+    [InlineData(1, 1, 1)]
+    [InlineData(1900, 1, 1)]
+    [InlineData(9999, 12, 31)]
+    public void Create_WithADateThatAPolicyWouldReject_KeepsIt(
+        int year,
+        int month,
+        int day
+    )
+        => Assert.Equal(new DateOnly(year, month, day), DateValueObject.Create(new DateOnly(year, month, day)).Value);
 
     [Fact]
-    public void Create_OnTheFloor_ThrowsDateValueObjectValidationException()
-        => Assert.Throws<DateValueObjectValidationException>(() => DateValueObject.Create(new DateOnly(1900, 1, 1)));
-
-    // Exactly one day past the ceiling fails. The date is read before and after the call: when a midnight passes in
-    // between, the ceiling moved, and the case is skipped instead of passing for the wrong reason.
-    [Fact]
-    public void Create_OneDayAfterTheCeiling_ThrowsDateValueObjectValidationException()
-    {
-        DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
-
-        System.Exception? thrown = Record.Exception(() => DateValueObject.Create(today.AddYears(100).AddDays(1)));
-
-        Assert.SkipWhen(DateOnly.FromDateTime(DateTime.UtcNow) != today, "A midnight passed during the test.");
-        Assert.IsType<DateValueObjectValidationException>(thrown);
-    }
-
-    // Two days past the ceiling, so that the case still fails when a midnight passes between the test's read of the
-    // clock and the validator's.
-    [Fact]
-    public void Create_AfterTheCeiling_ThrowsDateValueObjectValidationException()
-    {
-        DateOnly afterCeiling = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(100).AddDays(2);
-
-        Assert.Throws<DateValueObjectValidationException>(() => DateValueObject.Create(afterCeiling));
-    }
-
-    [Fact]
-    public void Create_OnDefault_ReportsAllFailuresInOneException()
-    {
-        // default(DateOnly) violates both NotEmpty and the 1900 minimum — one exception, the complete failure list.
-        DateValueObjectValidationException exception =
-            Assert.Throws<DateValueObjectValidationException>(() => DateValueObject.Create(default));
-
-        Assert.Equal(2, exception.Validations.Count);
-    }
-
-    [Fact]
-    public void From_OnInvalid_DoesNotThrow()
+    public void From_OnDefault_KeepsIt()
         => Assert.Equal(default, DateValueObject.From(default).Value);
 
     // The OrNull pair carries the field's optionality: absence in, absence out — never a second
@@ -83,12 +42,6 @@ public sealed class DateValueObjectTests
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
         => Assert.Equal(new DateOnly(2026, 3, 15), DateValueObject.CreateOrNull(new DateOnly(2026, 3, 15))?.Value);
-
-    // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
-    [Fact]
-    public void CreateOrNull_WithAnInvalidValue_StillThrows()
-        => Assert.Throws<DateValueObjectValidationException>(
-            () => DateValueObject.CreateOrNull(new DateOnly(1800, 1, 1)));
 
     [Fact]
     public void Equals_WithTheSameDate_IsEqual()

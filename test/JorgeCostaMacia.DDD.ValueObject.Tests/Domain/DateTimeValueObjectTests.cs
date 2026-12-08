@@ -29,7 +29,7 @@ public sealed class DateTimeValueObjectTests
             DateTimeValueObject.From(new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Unspecified)));
 
     [Fact]
-    public void From_OnInvalid_DoesNotThrow()
+    public void From_OnDefault_KeepsIt()
         => Assert.Equal(default, DateTimeValueObject.From(default).Value);
 
     [Fact]
@@ -51,49 +51,13 @@ public sealed class DateTimeValueObjectTests
         Assert.Equal(DateTimeKind.Unspecified, DateTimeValueObject.Create(unspecified).Value.Kind);
     }
 
-    // The ceiling is a whole day: any time of the day a hundred years from today passes. The value is read before
-    // the validator, so a midnight in between only moves the ceiling further away.
+    // The base carries no range: every DateTime is a value of the type, from its minimum to its maximum.
     [Fact]
-    public void Create_AtNoonOnTheCeilingDay_AcceptsIt()
+    public void Create_WithTheExtremesOfTheType_KeepsThem()
     {
-        DateTime noon = DateTime.UtcNow.Date.AddYears(100).AddHours(12);
-
-        Assert.Equal(noon, DateTimeValueObject.Create(noon).Value);
-    }
-
-    [Fact]
-    public void Create_AtTheLastTickOfTheCeilingDay_AcceptsIt()
-    {
-        DateTime last = DateTime.UtcNow.Date.AddYears(100).AddDays(1).AddTicks(-1);
-
-        Assert.Equal(last, DateTimeValueObject.Create(last).Value);
-    }
-
-    // The ceiling is exclusive: midnight after the ceiling day fails. A midnight during the test skips it.
-    [Fact]
-    public void Create_AtTheFirstTickAfterTheCeilingDay_Throws()
-    {
-        DateTime today = DateTime.UtcNow.Date;
-
-        System.Exception? thrown = Record.Exception(() => DateTimeValueObject.Create(today.AddYears(100).AddDays(1)));
-
-        Assert.SkipWhen(DateTime.UtcNow.Date != today, "A midnight passed during the test.");
-        Assert.IsType<DateTimeValueObjectValidationException>(thrown);
-    }
-
-    [Fact]
-    public void Create_OnInvalid_ThrowsDateTimeValueObjectValidationException()
-        => Assert.Throws<DateTimeValueObjectValidationException>(
-            () => DateTimeValueObject.Create(new DateTime(1800, 1, 1)));
-
-    [Fact]
-    public void Create_OnDefault_ReportsAllFailuresInOneException()
-    {
-        // default(DateTime) violates both NotEmpty and the 1900 minimum — one exception, the complete failure list.
-        DateTimeValueObjectValidationException exception =
-            Assert.Throws<DateTimeValueObjectValidationException>(() => DateTimeValueObject.Create(default));
-
-        Assert.Equal(2, exception.Validations.Count);
+        Assert.Equal(DateTime.MinValue, DateTimeValueObject.Create(DateTime.MinValue).Value);
+        Assert.Equal(new DateTime(1800, 1, 1), DateTimeValueObject.Create(new DateTime(1800, 1, 1)).Value);
+        Assert.Equal(DateTime.MaxValue, DateTimeValueObject.Create(DateTime.MaxValue).Value);
     }
 
     [Fact]
@@ -261,10 +225,4 @@ public sealed class DateTimeValueObjectTests
     [Fact]
     public void CreateOrNull_WithAValue_ReturnsTheValueObject()
         => Assert.Equal(new DateTime(2026, 1, 1), DateTimeValueObject.CreateOrNull(new DateTime(2026, 1, 1))!.Value);
-
-    // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
-    [Fact]
-    public void CreateOrNull_WithAnInvalidValue_StillThrows()
-        => Assert.Throws<DateTimeValueObjectValidationException>(
-            () => DateTimeValueObject.CreateOrNull(new DateTime(1800, 1, 1)));
 }

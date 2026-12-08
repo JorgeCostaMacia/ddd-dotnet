@@ -50,7 +50,7 @@ public sealed class DateTimeUtcValueObjectTests
     }
 
     [Fact]
-    public void From_OnInvalid_DoesNotThrow()
+    public void From_OnDefault_KeepsIt()
         => Assert.Equal(DateTimeKind.Utc, DateTimeUtcValueObject.From(default).Value.Kind);
 
     [Fact]
@@ -64,10 +64,12 @@ public sealed class DateTimeUtcValueObjectTests
         Assert.Equal(12, valueObject.Value.Hour);
     }
 
+    // The base carries no range: a date before 1900 is a value of the type.
     [Fact]
-    public void Create_OnInvalid_ThrowsDateTimeUtcValueObjectValidationException()
-        => Assert.Throws<DateTimeUtcValueObjectValidationException>(
-            () => DateTimeUtcValueObject.Create(new DateTime(1800, 1, 1)));
+    public void Create_WithADateBefore1900_KeepsIt()
+        => Assert.Equal(
+            new DateTime(1800, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            DateTimeUtcValueObject.Create(new DateTime(1800, 1, 1, 0, 0, 0, DateTimeKind.Utc)).Value);
 
     // Convert(value, fromTimeZone) is protected — exercised through a derived test type, like a real derived VO would.
     [Fact]
@@ -252,11 +254,6 @@ public sealed class DateTimeUtcValueObjectTests
             new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc),
             DateTimeUtcValueObject.CreateOrNull(new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))!.Value);
 
-    // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
-    [Fact]
-    public void CreateOrNull_WithAnInvalidValue_StillThrows()
-        => Assert.Throws<DateTimeUtcValueObjectValidationException>(
-            () => DateTimeUtcValueObject.CreateOrNull(new DateTime(1800, 1, 1)));
     // The daylight delta is read off the adjustment rule covering the date. Both paths matter: a zone
     // with a rule for that date reports the rule's own delta, and a zone with no rule at all — UTC has
     // none — falls back to one hour, which is what the invalid-time correction assumes.

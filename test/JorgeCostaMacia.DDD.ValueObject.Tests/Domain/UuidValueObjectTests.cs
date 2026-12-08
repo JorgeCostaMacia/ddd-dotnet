@@ -16,7 +16,7 @@ public sealed class UuidValueObjectTests
     }
 
     [Fact]
-    public void From_OnInvalid_DoesNotThrow()
+    public void From_WithAnEmptyGuid_KeepsIt()
         => Assert.Equal(Guid.Empty, UuidValueObject.From(Guid.Empty).Value);
 
     [Fact]
@@ -26,9 +26,11 @@ public sealed class UuidValueObjectTests
         Assert.Equal(id, UuidValueObject.Create(id).Value);
     }
 
+    // The base carries no rule: Guid.Empty is a value of the type. An identifier that must not be empty says so in
+    // its own validator.
     [Fact]
-    public void Create_OnInvalid_ThrowsUuidValueObjectValidationException()
-        => Assert.Throws<UuidValueObjectValidationException>(() => UuidValueObject.Create(Guid.Empty));
+    public void Create_WithAnEmptyGuid_KeepsIt()
+        => Assert.Equal(Guid.Empty, UuidValueObject.Create(Guid.Empty).Value);
 
     [Fact]
     public void ImplicitOperator_WithANewGuid_ReturnsTheUnderlyingValue()
@@ -83,10 +85,6 @@ public sealed class UuidValueObjectTests
         Assert.Equal(id, UuidValueObject.CreateOrNull(id)!.Value);
     }
 
-    // Absence short-circuits, invalidity does not: a supplied value still goes through the rules.
-    [Fact]
-    public void CreateOrNull_WithAnInvalidValue_StillThrows()
-        => Assert.Throws<UuidValueObjectValidationException>(() => UuidValueObject.CreateOrNull(Guid.Empty));
     // A record generates a ToString() that prints the type and its properties; the override replaces
     // it with the bare value, which is what a log line or an interpolated string should show.
     [Fact]

@@ -8,26 +8,17 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This validator enforces basic constraints specific to GUID/UUID format, ensuring that the encapsulated value
-/// is not an empty GUID (<c>Guid.Empty</c>).
-/// </para>
-/// <para>
-/// This validator acts as the fundamental constraint enforcer for all Value Objects based on <see cref="Guid"/>.
+/// This validator carries no rule: <see cref="Guid.Empty"/> is a value of the type. An identifier that must not be
+/// empty says so in the validator of its own Value Object, with <c>NotEmpty</c>.
 /// </para>
 /// </remarks>
 public class UuidValueObjectValidator : AbstractValidator<UuidValueObject>
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="UuidValueObjectValidator"/> class and defines the validation rules.
+    /// Initializes a new instance of the <see cref="UuidValueObjectValidator"/> class.
+    /// Validation rules (if any) are defined within the body of this constructor.
     /// </summary>
-    /// <remarks>
-    /// The primary rule ensures that the GUID value is not <see cref="Guid.Empty"/>.
-    /// </remarks>
-    public UuidValueObjectValidator()
-    {
-        RuleFor(v => v.Value)
-            .NotEmpty();
-    }
+    public UuidValueObjectValidator() { }
 
     /// <summary>
     /// Fabricates a self-contained, ready-to-use instance of the validator.

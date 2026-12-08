@@ -8,47 +8,19 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This validator is a net for values that cannot be real dates. The floor is there for the
-/// zero dates other systems write when they have none, and it is strict because one of them sits on it:
-/// <c>0001-01-01</c> (.NET's default), <c>1753-01-01</c> (SQL Server's <c>datetime</c> minimum), <c>1899-12-30</c>
-/// (the zero of Delphi, OLE Automation and Excel) and <c>1900-01-01 00:00</c> (SQL Server's <c>CAST(0 AS datetime)</c>,
-/// Excel's serial 1). It also stops a year mistyped on the low side (<c>0215</c> for <c>2015</c>). No real value in
-/// these systems is that old: a living person was born after 1900, and so were the grandparents of anyone of
-/// child-bearing age.
+/// This validator carries no rule: every <see cref="DateTime"/>, <c>0001-01-01</c> included, is a value of the
+/// type. A range (no date before 1900, none more than 100 years ahead) is a policy, and a derived validator can add a
+/// rule but never remove one it includes. So the range belongs to the validator of the Value Object that has it,
+/// where a layer that keeps what its source sent can leave it out. <c>docs/validation.md</c> shows the usual range.
 /// </para>
-/// <para>
-/// The ceiling, a hundred years from today, is the same kind of net on the other side: a year mistyped high
-/// (<c>2190</c> for <c>2019</c>) and the far-future sentinels. It is rolling, so it moves with the clock, and wide
-/// enough for any real planned date. It binds every consumer — a derived validator can add a rule but never
-/// remove one it includes — so an open-end marker such as <c>9999-12-31</c> does not pass; a field that needs a
-/// tighter bound declares it in its own Value Object.
-/// </para>
-/// <list type="bullet">
-///     <item><description>
-///         <b>Not Empty:</b> The date cannot be the default/empty value.
-///     </description></item>
-///     <item><description>
-///         <b>Minimum Date:</b> The date must be later than midnight on January 1st, 1900.
-///     </description></item>
-///     <item><description>
-///         <b>Maximum Date:</b> The date must fall on or before the day 100 years from the current UTC date; the
-///         whole of that last day counts, as in <see cref="DateValueObjectValidator"/>.
-///     </description></item>
-/// </list>
 /// </remarks>
 public class DateTimeValueObjectValidator : AbstractValidator<DateTimeValueObject>
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="DateTimeValueObjectValidator"/> class and defines the validation
-    /// rules.
+    /// Initializes a new instance of the <see cref="DateTimeValueObjectValidator"/> class.
+    /// Validation rules (if any) are defined within the body of this constructor.
     /// </summary>
-    public DateTimeValueObjectValidator()
-    {
-        RuleFor(v => v.Value)
-            .NotEmpty()
-            .GreaterThan(new DateTime(1900, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc))
-            .LessThan(DateTime.UtcNow.Date.AddYears(100).AddDays(1));
-    }
+    public DateTimeValueObjectValidator() { }
 
     /// <summary>
     /// Fabricates a self-contained, ready-to-use instance of the validator.

@@ -114,14 +114,18 @@ The protected conversion of a date and a time SHALL combine the date of the firs
 
 - GIVEN the date 2026-03-15 with kind Unspecified and the time 14:30:45 plus 1234567 ticks, WHEN a derived `DateTimeUtcValueObject` combines them, THEN the result is 2026-03-15 14:30:45 plus 1234567 ticks with kind Utc
 
-### Requirement: The whole ceiling day is accepted
+### Requirement: Validated creation accepts every date and time
 
-The validated creation of `DateTimeValueObject` and `DateTimeUtcValueObject` SHALL accept any time of the day a hundred years from the current UTC date, and reject any later time.
+The validated creation of `DateTimeValueObject` and `DateTimeUtcValueObject` SHALL accept every value of `DateTime`, from `DateTime.MinValue` to `DateTime.MaxValue`. A range is the policy of the value object that derives them.
 
-#### Scenario: Noon on the ceiling day
+#### Scenario: The minimum of the type
 
-- GIVEN the current UTC date plus a hundred years at 12:00, WHEN a `DateTimeValueObject` is created with validation, THEN it is created with that value
+- GIVEN `DateTime.MinValue`, WHEN a `DateTimeValueObject` is created with validation, THEN it is created with that value
 
-#### Scenario: Midnight after the ceiling day
+#### Scenario: The maximum of the type
 
-- GIVEN the current UTC date plus a hundred years and one day at 00:00, WHEN a `DateTimeValueObject` is created with validation, THEN it fails with the `DateTimeValueObjectValidationException`
+- GIVEN `DateTime.MaxValue`, WHEN a `DateTimeValueObject` is created with validation, THEN it is created with that value
+
+#### Scenario: A zero date of another system in UTC
+
+- GIVEN 1900-01-01 00:00 with kind Utc, WHEN a `DateTimeUtcValueObject` is created with validation, THEN it is created with that value

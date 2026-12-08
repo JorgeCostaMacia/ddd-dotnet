@@ -31,6 +31,21 @@ internal sealed class OrderQuantityValidator : AbstractValidator<OrderQuantity>
 - **`RaiseValidationException` is not optional.** Without the override, FluentValidation throws its own `ValidationException`, which is not the `JorgeCostaMacia.DDD.Exception` one. Code that catches or filters the domain exceptions then misses it.
 - **Bounds are literals in the rule**, never a public constant.
 - **No `Cascade(CascadeMode.Stop)`.** Every rule runs, so one value can report two failures. Other validators include this one, so it must not decide where their chain stops.
+- **The base accepts every value of its type**, so a policy that most types want is still yours to write. The usual ones:
+
+  ```csharp
+  // A date: no zero that another system writes when it has none (0001-01-01, 1753-01-01, 1899-12-30,
+  // 1900-01-01), no open-end sentinel (9999-12-31), no year mistyped by a century.
+  RuleFor(v => v.Value)
+      .GreaterThan(new DateTime(1900, 1, 1, 0, 0, 0, DateTimeKind.Utc))
+      .LessThan(DateTime.UtcNow.Date.AddYears(100).AddDays(1));
+
+  // An identifier: Guid.Empty is no identity, and two of them would collide.
+  RuleFor(v => v.Value)
+      .NotEmpty();
+  ```
+
+  A layer that only stores what its source sent leaves such a policy out, and the layer that owns the content holds it.
 - **A new validator for each validation.** FluentValidation caches its compiled expressions, so a validator with rules costs about a microsecond and a few KB of memory for each call. That does not matter next to a request or a database call. Never cache a validator with a bound on "now": the bound is read when the constructor runs, and a cached validator keeps the time it was built.
 
 ## The validator of an aggregate
