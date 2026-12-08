@@ -2,6 +2,17 @@
 
 Every released version, newest first. Each entry starts with what a consumer of these packages has to do, when there is something, then lists every change that reaches them. Changes to the docs, CI, tests or build alone are not listed. Up to 11.2.4, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [13.0.0](https://github.com/JorgeCostaMacia/ddd-dotnet/compare/v12.0.0...v13.0.0) (2026-12-08)
+
+
+### ⚠ BREAKING CHANGES
+
+* accept every value of the type in the date and UUID bases
+
+### Added
+
+* accept every value of the type in the date and UUID bases ([8578cdb](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/8578cdb79a69e838ad0f2316a818fe176ca0ef9a))
+
 ## [12.0.0](https://github.com/JorgeCostaMacia/ddd-dotnet/compare/v11.2.4...v12.0.0) (2026-12-05)
 
 
