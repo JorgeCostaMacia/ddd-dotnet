@@ -18,10 +18,10 @@ concurrency:
 
 jobs:
   git-workflow:
-    uses: JorgeCostaMacia/github-workflows/.github/workflows/github-pull-request.yml@v4
+    uses: JorgeCostaMacia/github-workflows/.github/workflows/github-pull-request.yml@workflows-review-202612081030
 
   build:
-    uses: JorgeCostaMacia/github-workflows/.github/workflows/dotnet-build-nuget.yml@v4
+    uses: JorgeCostaMacia/github-workflows/.github/workflows/dotnet-build-nuget.yml@workflows-review-202612081030
     with:
       solution: ddd-dotnet.slnx
       # Both targets build and test: the net10.0 tests need the .NET 10 runtime, which its SDK brings.
