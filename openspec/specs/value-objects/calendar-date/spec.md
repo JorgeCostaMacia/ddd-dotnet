@@ -14,38 +14,6 @@ The date value object SHALL keep exactly the calendar date it is given, with no 
 
 - **GIVEN** the date 2026-03-15 **WHEN** a date value object is created from it **THEN** its value is 2026-03-15
 
-### Requirement: Validated creation accepts real dates
-
-The validated creation SHALL accept any date after 1 January 1900 and up to a hundred years from the current UTC date, both limits as stated.
-
-#### Scenario: Accepts the first day after the floor
-
-- **GIVEN** the date 1900-01-02 **WHEN** a date value object is created with validation **THEN** it is created
-
-#### Scenario: Accepts the ceiling itself
-
-- **GIVEN** the current UTC date plus a hundred years **WHEN** a date value object is created with validation **THEN** it is created
-
-### Requirement: Validated creation rejects dates on or before 1900
-
-The validated creation SHALL reject a date on or before 1 January 1900 with the date value object's own validation error.
-
-#### Scenario: Rejects the floor itself
-
-- **GIVEN** the date 1900-01-01 **WHEN** a date value object is created with validation **THEN** it fails with the date value object's validation error
-
-#### Scenario: Reports every failure of the empty date at once
-
-- **GIVEN** the empty date 0001-01-01 **WHEN** a date value object is created with validation **THEN** it fails with one validation error that lists two failures, empty and too early
-
-### Requirement: Validated creation rejects dates more than a century ahead
-
-The validated creation SHALL reject a date later than a hundred years from the current UTC date with the date value object's own validation error.
-
-#### Scenario: Rejects the day after the ceiling
-
-- **GIVEN** the current UTC date plus a hundred years and one day **WHEN** a date value object is created with validation **THEN** it fails with the date value object's validation error
-
 ### Requirement: Unvalidated conversion never rejects
 
 The unvalidated conversion SHALL build a date value object from any date, valid or not, without failing.
@@ -53,18 +21,6 @@ The unvalidated conversion SHALL build a date value object from any date, valid 
 #### Scenario: Converts an impossible date
 
 - **GIVEN** the empty date 0001-01-01 **WHEN** a date value object is converted from it without validation **THEN** it is built and its value is 0001-01-01
-
-### Requirement: Absence propagates
-
-Both the validated and the unvalidated creation SHALL have a form that takes an optional date and gives no value object when no date is given, without validating anything.
-
-#### Scenario: No date gives no value object
-
-- **GIVEN** no date **WHEN** a date value object is created with or without validation through the optional form **THEN** the result is no value object
-
-#### Scenario: A supplied invalid date is still rejected
-
-- **GIVEN** the date 1800-01-01 **WHEN** a date value object is created with validation through the optional form **THEN** it fails with the date value object's validation error
 
 ### Requirement: Equal dates are equal value objects
 
@@ -97,3 +53,27 @@ The date value object's validation error SHALL be a validation error of the libr
 #### Scenario: Distinct code
 
 - **GIVEN** the date value object's validation error **WHEN** its code is compared with the codes of every other exception type in the library **THEN** no other type has the same code
+
+### Requirement: Validated creation accepts every date
+
+The validated creation SHALL accept every date of the type, from 0001-01-01 to 9999-12-31. A range is the policy of the value object that derives the date value object.
+
+#### Scenario: Accepts the empty date
+
+- GIVEN the date 0001-01-01, WHEN a date value object is created with validation, THEN it is created with that value
+
+#### Scenario: Accepts a zero date of another system
+
+- GIVEN the date 1900-01-01, WHEN a date value object is created with validation, THEN it is created with that value
+
+#### Scenario: Accepts the open-end sentinel
+
+- GIVEN the date 9999-12-31, WHEN a date value object is created with validation, THEN it is created with that value
+
+### Requirement: An absent date gives no value object
+
+Both the validated and the unvalidated creation SHALL have a form that takes an optional date and gives no value object when no date is given, without validating anything.
+
+#### Scenario: No date gives no value object
+
+- GIVEN no date, WHEN a date value object is created with or without validation through the optional form, THEN the result is no value object
