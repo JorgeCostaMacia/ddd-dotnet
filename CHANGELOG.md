@@ -2,6 +2,13 @@
 
 Every released version, newest first. Each entry starts with what a consumer of these packages has to do, when there is something, then lists every change that reaches them. Changes to the docs, CI, tests or build alone are not listed. Up to 11.2.4, an entry listed only what to act on, and versions with nothing to act on were not listed.
 
+## [13.0.2](https://github.com/JorgeCostaMacia/ddd-dotnet/compare/v13.0.1...v13.0.2) (2026-12-09)
+
+
+### Maintenance
+
+* **deps:** bump xunit.v3 to 4.0.4 and xunit.runner.visualstudio to 4.0.2 ([#41](https://github.com/JorgeCostaMacia/ddd-dotnet/issues/41)) ([de693f8](https://github.com/JorgeCostaMacia/ddd-dotnet/commit/de693f82a242bae5a351c1622970e4715cbabd5b))
+
 ## [13.0.1](https://github.com/JorgeCostaMacia/ddd-dotnet/compare/v13.0.0...v13.0.1) (2026-12-09)
 
 
