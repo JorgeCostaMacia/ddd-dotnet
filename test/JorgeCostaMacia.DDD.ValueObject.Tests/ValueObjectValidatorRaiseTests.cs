@@ -8,8 +8,8 @@ namespace JorgeCostaMacia.DDD.ValueObject.Tests;
 /// <summary>
 /// Contract test over every validator: when validation fails, each one must raise <b>its own</b> typed
 /// exception rather than FluentValidation's or the family base's. That override is what lets a consumer
-/// catch <c>EmailValueObjectValidationException</c> instead of inspecting a generic failure, and six of
-/// the validators carry no rules at all, so no ordinary test can ever make them fail — the
+/// catch <c>EmailValueObjectValidationException</c> instead of inspecting a generic failure, and several
+/// of the validators carry no rules at all, so no ordinary test can ever make them fail — the
 /// override is invoked here directly with a synthetic failing result.
 /// </summary>
 public sealed class ValueObjectValidatorRaiseTests

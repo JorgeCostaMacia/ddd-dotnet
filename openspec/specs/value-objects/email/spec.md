@@ -49,3 +49,7 @@ The validated creation of `EmailValueObject` SHALL reject an unquoted local part
 #### Scenario: A domain in a script with combining marks
 
 - GIVEN the text `a@भारत.in`, WHEN an `EmailValueObject` is created with validation, THEN it is created with that value
+
+#### Scenario: A domain with a letter outside the Basic Multilingual Plane
+
+- GIVEN the text `a@𠮷野家.jp`, whose first letter is two UTF-16 code units, WHEN an `EmailValueObject` is created with validation, THEN it is created with that value

@@ -11,8 +11,8 @@ namespace JorgeCostaMacia.DDD.ValueObject.Domain;
 /// <remarks>
 /// <para>
 /// This exception inherits from <see cref="ValidationException"/> and is used to signal
-/// a violation of the domain's business rules related to GUID/UUID-based Value Objects (e.g., empty GUID, invalid
-/// format during conversion).
+/// a violation of the domain's business rules related to GUID/UUID-based Value Objects (e.g., an empty GUID for an
+/// identifier whose derived Value Object does not accept it).
 /// It carries the specific validation failures from FluentValidation.
 /// </para>
 /// <para>

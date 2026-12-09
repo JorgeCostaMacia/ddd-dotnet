@@ -122,8 +122,8 @@ public record DateTimeValueObject : IValueObject
     /// dropped, not applied. A value without a zone gives the time as written, with
     /// <see cref="DateTimeKind.Unspecified"/>. The time zone of the server never takes part. A value with an offset
     /// whose UTC instant falls out of the range of <see cref="DateTime"/> (a few hours from <c>0001-01-01</c> or from
-    /// <c>9999-12-31</c>, such as <c>9999-12-31T23:30-05:00</c>) throws <see cref="FormatException"/>; the validator
-    /// rejects those dates anyway.
+    /// <c>9999-12-31</c>, such as <c>9999-12-31T23:30-05:00</c>) throws <see cref="FormatException"/>, also when the
+    /// date and time as written are a value of the type.
     /// </summary>
     protected static DateTime Convert(string value) => Convert(Parse(value));
 
