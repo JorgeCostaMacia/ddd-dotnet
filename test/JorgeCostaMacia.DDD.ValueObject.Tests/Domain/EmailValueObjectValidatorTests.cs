@@ -20,6 +20,8 @@ public sealed class EmailValueObjectValidatorTests
     [InlineData("a@भारत.in")]              // Devanagari, with a vowel sign (a combining mark)
     [InlineData("a@हिन्दी.भारत")]            // Devanagari, with a virama
     [InlineData("a@இந்தியா.in")]           // Tamil
+    [InlineData("a@𠮷野家.jp")]            // a CJK letter outside the Basic Multilingual Plane, first in the label
+    [InlineData("a@𞤀𞤁.com")]              // Adlam, a script outside the Basic Multilingual Plane
     public void Validate_WithAnyStandardAddress_Passes(string value)
         => Assert.True(_validator.Validate(EmailValueObject.From(value)).IsValid);
 

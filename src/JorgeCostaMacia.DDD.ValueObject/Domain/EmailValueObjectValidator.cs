@@ -1,5 +1,7 @@
+using System.Buffers;
 using System.Globalization;
 using System.Net.Mail;
+using System.Text;
 using FluentValidation;
 using FluentValidation.Results;
 
@@ -121,22 +123,24 @@ public class EmailValueObjectValidator : AbstractValidator<EmailValueObject>
         return value![(at + 1)..]
             .Split('.')
             .All(label => label.Length is > 0 and <= 63
-                && char.IsLetterOrDigit(label[0])
+                && Rune.DecodeFromUtf16(label, out Rune first, out int _) == OperationStatus.Done
+                && Rune.IsLetterOrDigit(first)
                 && !label.EndsWith('-')
-                && label.All(IsALabelCharacter));
+                && label.EnumerateRunes().All(IsALabelCharacter));
     }
 
     /// <summary>
-    /// Tells whether a character can be part of a domain label: a letter or a digit of any script, a combining mark
-    /// (the vowel signs and the virama of Devanagari, Tamil or Bengali are marks, not letters), a hyphen, or a
-    /// joiner (ZWNJ, ZWJ). A bracket of an IP literal is none of them.
+    /// Tells whether a character can be part of a domain label: a letter or a digit of any script, outside the Basic
+    /// Multilingual Plane too, a combining mark (the vowel signs and the virama of Devanagari, Tamil or Bengali are
+    /// marks, not letters), a hyphen, or a joiner (ZWNJ, ZWJ). A bracket of an IP literal is none of them, and nor is
+    /// a lone surrogate, which <see cref="string.EnumerateRunes"/> gives as the replacement character.
     /// </summary>
-    /// <param name="c">The character to check.</param>
+    /// <param name="c">The character to check, as a Unicode scalar value.</param>
     /// <returns><see langword="true"/> when the character can be part of a label.</returns>
-    private static bool IsALabelCharacter(char c)
-        => char.IsLetterOrDigit(c)
-            || c is '-' or '\u200C' or '\u200D'
-            || char.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark
+    private static bool IsALabelCharacter(Rune c)
+        => Rune.IsLetterOrDigit(c)
+            || c.Value is '-' or 0x200C or 0x200D
+            || Rune.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark
                 or UnicodeCategory.SpacingCombiningMark
                 or UnicodeCategory.EnclosingMark;
 

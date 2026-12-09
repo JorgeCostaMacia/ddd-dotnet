@@ -100,6 +100,23 @@ public sealed class DateTimeUtcValueObjectTests
         Assert.Equal(DateTimeKind.Utc, result.Kind);
     }
 
+    [Fact]
+    public void Convert_FromAnAmbiguousTime_TakesItAsStandardTime()
+    {
+        // The IANA id needs ICU on Windows; the Windows id works under NLS too.
+        TimeZoneInfo madrid = TimeZoneInfo.FindSystemTimeZoneById(
+            OperatingSystem.IsWindows() ? "Romance Standard Time" : "Europe/Madrid");
+        DateTime ambiguous = new DateTime(2026, 10, 25, 2, 30, 0);   // Spain falls back 03:00 -> 02:00 on 2026-10-25
+
+        Assert.True(madrid.IsAmbiguousTime(ambiguous));   // sanity: this local time occurs two times
+
+        DateTime result = TestUtc.ConvertToUtc(ambiguous, madrid);
+
+        // Standard time, +01:00, so 01:30 UTC; daylight time would give 00:30 UTC.
+        Assert.Equal(new DateTime(2026, 10, 25, 1, 30, 0, DateTimeKind.Utc), result);
+        Assert.Equal(DateTimeKind.Utc, result.Kind);
+    }
+
     // On Linux the rules of America/Indiana/Winamac meet on 2007-03-11, and the earlier one has no daylight delta. The
     // gap (CST, UTC-6, to EDT, UTC-4) is moved by its length, read with the offset before it, not by a delta of zero,
     // which threw.
@@ -256,7 +273,8 @@ public sealed class DateTimeUtcValueObjectTests
 
     // The daylight delta is read off the adjustment rule covering the date. Both paths matter: a zone
     // with a rule for that date reports the rule's own delta, and a zone with no rule at all — UTC has
-    // none — falls back to one hour, which is what the invalid-time correction assumes.
+    // none — falls back to one hour. The library does not use it (the invalid-time correction reads the offset of
+    // the day before): it is a helper for derived Value Objects.
     [Fact]
     public void DaylightDelta_WithARuleCoveringTheDate_ReturnsTheRuleDelta()
     {
