@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Fixes how the date-time value objects read a string, combine a date with a time and bound a date, so a value never depends on the time zone of the server and never loses a part of its time.
+Fixes how the date-time value objects read a string, combine a date with a time and accept every date of the type, so a value never depends on the time zone of the server and never loses a part of its time.
 
 ## Requirements
 
