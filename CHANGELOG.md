@@ -7,7 +7,8 @@ Every released version, newest first. Each entry starts with what a consumer of 
 
 ### ⚠ BREAKING CHANGES
 
-* accept every value of the type in the date and UUID bases
+* `DateTimeValueObject`, `DateTimeUtcValueObject` and `DateValueObject` accept every date, `0001-01-01` and `9999-12-31` included. Nothing fails to compile: a value object that relied on the range of the base accepts more dates. To keep the old range, add it to the validator of your own value object: `GreaterThan(new DateTime(1900, 1, 1, 0, 0, 0, DateTimeKind.Utc))` and `LessThan(DateTime.UtcNow.Date.AddYears(100).AddDays(1))` for a `DateTime`, or `GreaterThan(new DateOnly(1900, 1, 1))` and `LessThanOrEqualTo(DateOnly.FromDateTime(DateTime.UtcNow).AddYears(100))` for a `DateOnly`.
+* `UuidValueObject` accepts `Guid.Empty`. Add `NotEmpty()` to the validator of each identifier that must not be empty.
 
 ### Added
 
@@ -18,18 +19,17 @@ Every released version, newest first. Each entry starts with what a consumer of 
 
 ### ⚠ BREAKING CHANGES
 
-* give the DateTimeUtc, Double and Long validation exceptions UUIDv7 codes
-* compare ByteValueObject by its content, and write its ToString in Base64
-* read a DateTime string without the server's time zone
-* remove the DateTime Convert of int, float and decimal, which read the number as ticks
-* reject NaN and infinity in Float and Double, and throw when a conversion overflows
-* check the length, the local part and the domain labels of an email address
-* compare a URI value object by the whole normalized URI, and reject an empty URI
-* throw ArgumentNullException for a null text in every Convert(string), and reject a null byte array
-* let PageNumberValueObject.Within give at least the first page
-* report the error code OrderTypeValidator in OrderTypeValueObjectValidator
-* reject an email with an IP literal
-* write ToString of the numbers in the invariant culture, and of DateTime in ISO 8601
+* `ToString` of `Int`, `Long`, `Float`, `Double` and `Decimal` is invariant (`1.5`, never `1,5`), and of `DateTime` is ISO 8601 (`2026-06-01T10:00:00.0000000Z`). Update any code, log query or stored key that reads the old text. To format a value for display, use `Value.ToString(format, culture)`.
+* The codes of `DateTimeUtcValueObjectValidationException`, `DoubleValueObjectValidationException` and `LongValueObjectValidationException` are UUIDv7 codes. Update the log queries or alerts that match the old codes.
+* `ByteValueObject` compares by its content, and its `ToString` is Base64, not UTF-8 text. Update the code that reads the old text.
+* A string with an offset no longer converts to the server's time zone. `DateTimeValueObject` keeps its wall-clock time, and `DateTimeUtcValueObject` converts it to UTC.
+* `DateTimeValueObject.Convert(int)`, `Convert(float)` and `Convert(decimal)` are removed: they read the number as ticks. Code that calls them no longer compiles.
+* `FloatValueObject` and `DoubleValueObject` reject NaN and infinity in `Create`, and a conversion that overflows throws.
+* `EmailValueObject` rejects an address longer than 254 characters, a local part longer than 64 or with a dot at the end, a domain label with a hyphen at an end or a character that is not a letter, a digit or a hyphen, and an IP literal (`a@[192.0.2.1]`).
+* `UriValueObject` counts the user information and the fragment in its equality, and an empty URI fails `Create`.
+* A null text throws `ArgumentNullException` in every `Convert(string)`, so `StringValueObject.From(null)` and `Create(null)` and the types that derive from it throw it. A null `ByteValueObject` array fails `Create`.
+* `PageNumberValueObject.Within` gives at least 1.
+* The error code of `OrderTypeValueObjectValidator` is `OrderTypeValidator`. Update the code that matches `PredicateValidator`.
 
 ### Fixed
 

@@ -16,9 +16,9 @@ The date value object SHALL keep exactly the calendar date it is given, with no 
 
 ### Requirement: Unvalidated conversion never rejects
 
-The unvalidated conversion SHALL build a date value object from any date, valid or not, without failing.
+The unvalidated conversion SHALL build a date value object from any date, also one that the validator of a derived value object rejects, without failing.
 
-#### Scenario: Converts an impossible date
+#### Scenario: Converts the empty date
 
 - **GIVEN** the empty date 0001-01-01 **WHEN** a date value object is converted from it without validation **THEN** it is built and its value is 0001-01-01
 
